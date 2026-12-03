@@ -1,0 +1,41 @@
+# Aceeasi topologie ca in cloud, dar pe calculatorul tau: http://localhost:8080
+#   docker compose up --build        (cu token: LAB4_API_TOKEN=secret docker compose up --build)
+services:
+  storage:
+    build: .
+    command: ["storage", "9020"]
+    environment:
+      LAB3_BIND_HOST: "0.0.0.0"
+      LAB3_DATA_FILE: "/app/data/warehouse.properties"
+    volumes: ["warehouse-data:/app/data"]
+  backend-a:
+    build: .
+    command: ["backend", "9011", "dw-a"]
+    environment:
+      LAB3_BIND_HOST: "0.0.0.0"
+      LAB3_STORAGE_URL: "http://storage:9020"
+    depends_on: [storage]
+  backend-b:
+    build: .
+    command: ["backend", "9012", "dw-b"]
+    environment:
+      LAB3_BIND_HOST: "0.0.0.0"
+      LAB3_STORAGE_URL: "http://storage:9020"
+    depends_on: [storage]
+  proxy:
+    build: .
+    command: ["proxy"]
+    environment:
+      LAB3_BIND_HOST: "0.0.0.0"
+      LAB3_BACKENDS: "http://backend-a:9011,http://backend-b:9012"
+      LAB3_PROXY_PORT: "18080"
+      LAB4_API_TOKEN: "${LAB4_API_TOKEN:-}"
+    depends_on: [backend-a, backend-b]
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["127.0.0.1:8080:80"]
+    volumes:
+      - ./deploy/edge/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [proxy]
+volumes:
+  warehouse-data:

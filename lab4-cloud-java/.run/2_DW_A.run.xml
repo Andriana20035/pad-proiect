@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="2 DW A :9011" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="md.lab3.Main" />
+    <module name="lab4-app" />
+    <option name="PROGRAM_PARAMETERS" value="backend 9011 dw-a" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

@@ -1,0 +1,10 @@
+**/target
+.git
+.github
+.idea
+.vscode
+infra
+docs
+**/__pycache__
+*.log
+.env

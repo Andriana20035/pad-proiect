@@ -1,0 +1,15 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="5 MCP server (stdio)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="md.lab4.mcp.OrdersMcpServer" />
+    <module name="lab4-mcp-server" />
+    <option name="PROGRAM_PARAMETERS" value="" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <envs>
+      <env name="GATEWAY_URL" value="http://localhost:18080" />
+      <env name="API_TOKEN" value="" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
