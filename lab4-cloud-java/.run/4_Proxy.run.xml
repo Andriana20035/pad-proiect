@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="4 Smart proxy :18080" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="md.lab3.Main" />
+    <module name="lab4-app" />
+    <option name="PROGRAM_PARAMETERS" value="proxy" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <envs>
+      <env name="LAB4_API_TOKEN" value="" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

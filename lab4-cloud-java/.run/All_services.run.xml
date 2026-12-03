@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Lab 4 - toate serviciile" type="CompoundRunConfigurationType">
+    <toRun name="1 Storage :9020" type="Application" />
+    <toRun name="2 DW A :9011" type="Application" />
+    <toRun name="3 DW B :9012" type="Application" />
+    <toRun name="4 Smart proxy :18080" type="Application" />
+    <method v="2" />
+  </configuration>
+</component>

@@ -1,17 +1,25 @@
+# Workflow pentru Lab 4 (folderul lab4-cloud-java din acest repozitoriu).
 # CI: build + teste la fiecare push / pull request.
 # CD: doar pe branch-ul main si doar daca testele au trecut -> imagine Docker in GHCR -> deploy pe VM-urile Azure.
-name: CI-CD
+name: Lab4 CI-CD
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feature/lab4-**"]
+    paths: ["lab4-cloud-java/**", ".github/workflows/lab4-ci-cd.yml"]
   pull_request:
     branches: [main]
+    paths: ["lab4-cloud-java/**", ".github/workflows/lab4-ci-cd.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
+
+# Toate comenzile "run" ruleaza in folderul proiectului Lab 4.
+defaults:
+  run:
+    working-directory: lab4-cloud-java
 
 jobs:
   build-and-test:
@@ -23,6 +31,7 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
+          cache-dependency-path: lab4-cloud-java/**/pom.xml
       - name: Build + unit/integration tests (app + mcp-server)
         run: mvn -B verify
       - name: Pastreaza jar-urile
@@ -30,8 +39,8 @@ jobs:
         with:
           name: jars
           path: |
-            app/target/lab4-app.jar
-            mcp-server/target/lab4-mcp-server.jar
+            lab4-cloud-java/app/target/lab4-app.jar
+            lab4-cloud-java/mcp-server/target/lab4-mcp-server.jar
 
   docker-image:
     needs: build-and-test
@@ -53,7 +62,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v6
         with:
-          context: .
+          context: lab4-cloud-java
           push: true
           tags: |
             ${{ steps.names.outputs.image }}

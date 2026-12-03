@@ -1,0 +1,18 @@
+target/
+**/__pycache__/
+*.pyc
+*.class
+*.log
+data/
+.env
+.vscode/
+.DS_Store
+# IntelliJ: pastram doar configuratiile de rulare din .run/
+.idea/
+*.iml
+# Terraform: starea si variabilele cu secrete nu ajung in Git
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/terraform.tfvars
+infra/terraform/.terraform.lock.hcl
