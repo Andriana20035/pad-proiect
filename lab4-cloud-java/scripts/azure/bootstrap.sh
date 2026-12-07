@@ -66,6 +66,15 @@ az identity federated-credential create --name "github-${GH_ENVIRONMENT}" \
   --issuer "https://token.actions.githubusercontent.com" \
   --subject "repo:${REPO}:environment:${GH_ENVIRONMENT}" \
   --audiences "api://AzureADTokenExchange" -o none 2>/dev/null || echo "    (federated credential exista deja)"
+# Repozitoriile noi trimit subiectul cu ID-uri imutabile: repo:<owner>@<id>/<repo>@<id>:environment:<env>
+if command -v gh >/dev/null 2>&1; then
+  IDS="$(gh api "repos/$REPO" --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"' 2>/dev/null || true)"
+  [ -n "$IDS" ] && az identity federated-credential create --name "github-${GH_ENVIRONMENT}-ids" \
+    --identity-name "${PREFIX}-github-deploy" --resource-group "$STATE_RG" \
+    --issuer "https://token.actions.githubusercontent.com" \
+    --subject "repo:${IDS}:environment:${GH_ENVIRONMENT}" \
+    --audiences "api://AzureADTokenExchange" -o none 2>/dev/null || true
+fi
 
 cat <<EOF
 
