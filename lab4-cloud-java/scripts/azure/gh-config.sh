@@ -11,7 +11,10 @@ export MSYS_NO_PATHCONV=1
 REPO="${1:?Folosire: $0 <owner/repo>}"
 PREFIX="${PREFIX:-pad-lab4}"
 GH_ENVIRONMENT="${GH_ENVIRONMENT:-azure}"
-TF="terraform -chdir=$(cd "$(dirname "$0")/../../infra/terraform" && pwd)"
+TF_DIR="$(cd "$(dirname "$0")/../../infra/terraform" && pwd)"
+# Git Bash: terraform.exe are nevoie de o cale Windows (D:/...), nu /d/...
+command -v cygpath >/dev/null 2>&1 && TF_DIR="$(cygpath -m "$TF_DIR")"
+TF=(terraform -chdir="$TF_DIR")
 
 CLIENT_ID="$(az identity show -n "${PREFIX}-github-deploy" -g "${PREFIX}-tfstate-rg" --query clientId -o tsv)"
 TENANT_ID="$(az account show --query tenantId -o tsv)"
@@ -22,7 +25,7 @@ setvar() { echo "  $1=$2"; gh variable set "$1" --repo "$REPO" --body "$2"; }
 echo "==> Environment GitHub: $GH_ENVIRONMENT"
 gh api -X PUT "repos/$REPO/environments/$GH_ENVIRONMENT" --silent
 
-OUT="$($TF output -json)"
+OUT="$("${TF[@]}" output -json)"
 o() { jq -r --arg k "$1" '.[$k].value // empty | if type == "object" then tojson else . end' <<<"$OUT"; }
 
 echo "==> Variabile de repozitoriu"

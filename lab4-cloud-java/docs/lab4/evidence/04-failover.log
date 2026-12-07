@@ -1,0 +1,68 @@
+# Failover in cloud: oprirea DW A pe VM-ul pad4-data
+# 2026-12-07T21:33:52Z  (233a57475d8d)
+
+## Scriere inainte de avarie
+$ curl -sS --max-time 10 -X PUT -H Authorization: Bearer <token> https://pad4-df7339.swedencentral.cloudapp.azure.com/api/orders/ORD-2001?status=READY
+{"orderId":"ORD-2001","status":"READY"}
+## Starea containerelor
+Enable succeeded: 
+[stdout]
+SERVICE     STATUS
+backend-b   Up 8 minutes (healthy)
+storage     Up 8 minutes (healthy)
+
+[stderr]
+
+
+## 2026-12-07T21:34:29Z docker compose stop backend-a
+Enable succeeded: 
+[stdout]
+SERVICE     STATUS
+backend-b   Up 8 minutes (healthy)
+storage     Up 8 minutes (healthy)
+
+[stderr]
+ Container lab4-backend-a-1  Stopping
+ Container lab4-backend-a-1  Stopped
+
+
+## 10 cereri distincte (fara cache) cat timp DW A este oprit -> X-Backend: dw-b
+HTTP/1.1 200 OK X-cache: MISS X-backend: dw-b
+HTTP/1.1 200 OK X-cache: MISS X-backend: dw-b
+HTTP/1.1 200 OK X-cache: MISS X-backend: dw-b
+HTTP/1.1 200 OK X-cache: MISS X-backend: dw-b
+HTTP/1.1 200 OK X-cache: MISS X-backend: dw-b
+HTTP/1.1 200 OK X-cache: MISS X-backend: dw-b
+HTTP/1.1 200 OK X-cache: MISS X-backend: dw-b
+HTTP/1.1 200 OK X-cache: MISS X-backend: dw-b
+HTTP/1.1 200 OK X-cache: MISS X-backend: dw-b
+HTTP/1.1 200 OK X-cache: MISS X-backend: dw-b
+
+## Datele scrise inainte de avarie sunt citite prin DW B
+$ curl -sS --max-time 10 -H Authorization: Bearer <token> https://pad4-df7339.swedencentral.cloudapp.azure.com/api/orders/ORD-2001?fresh=20756
+{"orderId":"ORD-2001","status":"READY"}
+## /metrics (cu token): circuitul/health pentru DW A
+$ curl -sS --max-time 10 -H Authorization: Bearer <token> https://pad4-df7339.swedencentral.cloudapp.azure.com/metrics
+{"requests":22,"windowSize":22,"p50Ms":3.074,"p95Ms":83.686,"p99Ms":84.472,"cacheHit":6,"cacheMiss":14,"cacheStale":0,"coalescedGet":0,"rejected429":0,"retries":0,"upstreamFailures":0,"success2xx":16,"cacheSize":11,"inflight":0,"backends":[{"url":"http://10.10.1.5:9011","circuit":"CLOSED","healthy":false,"failures":0,"selected":1},{"url":"http://10.10.1.5:9012","circuit":"CLOSED","healthy":true,"failures":0,"selected":15}],"activeClients":[],"cacheGeneration":4,"pendingGetKeys":0,"upstreamLimit":12}
+## 2026-12-07T21:35:11Z docker compose start backend-a
+Enable succeeded: 
+[stdout]
+SERVICE     STATUS
+backend-a   Up 5 seconds (healthy)
+backend-b   Up 9 minutes (healthy)
+storage     Up 9 minutes (healthy)
+
+[stderr]
+ Container lab4-storage-1  Waiting
+ Container lab4-storage-1  Healthy
+ Container lab4-backend-a-1  Starting
+ Container lab4-backend-a-1  Started
+
+
+## Dupa revenire: Round-Robin intre dw-a si dw-b
+HTTP/1.1 200 OK X-backend: dw-a
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-a
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-a
+HTTP/1.1 200 OK X-backend: dw-b

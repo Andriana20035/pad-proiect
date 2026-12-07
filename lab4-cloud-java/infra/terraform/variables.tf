@@ -21,6 +21,12 @@ variable "vm_size" {
   default     = "Standard_B1s"
 }
 
+variable "vm_disk_controller" {
+  description = "null (implicit, SCSI) sau \"NVMe\" pentru seriile v6/v7 (ex. Standard_D2als_v6), care accepta doar NVMe."
+  type        = string
+  default     = null
+}
+
 variable "admin_username" {
   type    = string
   default = "azureuser"

@@ -1,0 +1,58 @@
+# Azure App Service: https://pad4-proxy-df7339.azurewebsites.net
+# 2026-12-07T21:36:08Z  (233a57475d8d)
+
+## Aplicatiile (un singur plan Linux, aceeasi imagine)
+Name                 State    Host
+-------------------  -------  -------------------------------------
+pad4-dw-a-df7339     Running  pad4-dw-a-df7339.azurewebsites.net
+pad4-storage-df7339  Running  pad4-storage-df7339.azurewebsites.net
+pad4-proxy-df7339    Running  pad4-proxy-df7339.azurewebsites.net
+pad4-dw-b-df7339     Running  pad4-dw-b-df7339.azurewebsites.net
+
+proxy    DOCKER|ghcr.io/andriana20035/lab4-app:latest proxy
+dw-a     DOCKER|ghcr.io/andriana20035/lab4-app:latest backend 9011 dw-a
+dw-b     DOCKER|ghcr.io/andriana20035/lab4-app:latest backend 9012 dw-b
+storage  DOCKER|ghcr.io/andriana20035/lab4-app:latest storage 9020
+
+$ curl -sS --max-time 15 -i https://pad4-proxy-df7339.azurewebsites.net/health
+HTTP/1.1 200 OK
+Content-Length: 46
+Content-Type: application/json
+Date: Mon, 07 Dec 2026 21:36:23 GMT
+Cache-Control: no-store
+
+{"proxy":true,"backends":2,"version":"latest"}
+## API cu token prin HTTPS (X-Backend alterneaza)
+HTTP/1.1 200 OK X-Cache: MISS X-backend: dw-a
+HTTP/1.1 200 OK X-Cache: MISS X-backend: dw-b
+HTTP/1.1 200 OK X-Cache: MISS X-backend: dw-a
+HTTP/1.1 200 OK X-Cache: MISS X-backend: dw-b
+
+## Fara token -> 401; /metrics -> 401; /admin -> 403; HTTP -> 301
+/api/orders fara token: 401
+/metrics fara token:    401
+/admin cu token:        403
+http://:                301
+
+## DW si storage NU sunt accesibile din Internet (asteptat 403)
+dw-a     https://pad4-dw-a-df7339.azurewebsites.net/health -> 403
+dw-b     https://pad4-dw-b-df7339.azurewebsites.net/health -> 403
+storage  https://pad4-storage-df7339.azurewebsites.net/health -> 403
+
+## Failover: 2026-12-07T21:36:28Z az webapp stop dw-a
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 503 Service Unavailable X-backend: none
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-b
+
+## 2026-12-07T21:36:55Z az webapp start dw-a (revenire in rotatie dupa health check)
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-b
+HTTP/1.1 200 OK X-backend: dw-b

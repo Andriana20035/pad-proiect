@@ -16,6 +16,10 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# Git Bash: terraform.exe are nevoie de o cale Windows (D:/...), nu /d/...
+command -v cygpath >/dev/null 2>&1 && ROOT="$(cygpath -m "$ROOT")"
+# curl.exe din Git Bash nu cunoaste /dev/null (MSYS_NO_PATHCONV): foloseste NUL
+DEVNULL=/dev/null; command -v cygpath >/dev/null 2>&1 && DEVNULL=NUL
 EV="$ROOT/docs/lab4/evidence"
 TF=(terraform -chdir="$ROOT/infra/terraform")
 mkdir -p "$EV"
@@ -68,7 +72,7 @@ cmd_public() {
     hdr "Adresa publica: $url"
     run "${c[@]}" -i "$url/health"
     echo "## API cu token (X-Backend alterneaza, X-Cache MISS apoi HIT)"
-    for i in 1 2 3 4; do run "${c[@]}" -D - -o /dev/null -H "Authorization: Bearer $LAB4_API_TOKEN" "$url/api/orders/ORD-2001"; done
+    for i in 1 2 3 4; do run "${c[@]}" -D - -o "$DEVNULL" -H "Authorization: Bearer $LAB4_API_TOKEN" "$url/api/orders/ORD-2001"; done
     echo "## Fara token -> 401"
     run "${c[@]}" -i "$url/api/orders"
     echo "## /metrics fara token -> 401 (topologia interna nu este publica)"
@@ -99,7 +103,7 @@ cmd_failover() {
     on_vm "$data" "cd /opt/lab4 && docker compose stop backend-a && docker compose ps --format 'table {{.Service}}\t{{.Status}}'"
     echo; echo "## 10 cereri distincte (fara cache) cat timp DW A este oprit -> X-Backend: dw-b"
     for i in $(seq 1 10); do
-      "${c[@]}" -o /dev/null -D - "${auth[@]}" "$url/api/orders?probe=$RANDOM$i" \
+      "${c[@]}" -o "$DEVNULL" -D - "${auth[@]}" "$url/api/orders?probe=$RANDOM$i" \
         | grep -iE '^(HTTP/|x-backend|x-cache)' | tr -d '\r' | paste -sd' ' -
     done
     echo; echo "## Datele scrise inainte de avarie sunt citite prin DW B"
@@ -111,7 +115,7 @@ cmd_failover() {
     echo; echo "## Dupa revenire: Round-Robin intre dw-a si dw-b"
     sleep 3
     for i in $(seq 1 6); do
-      "${c[@]}" -o /dev/null -D - "${auth[@]}" "$url/api/orders?after=$RANDOM$i" \
+      "${c[@]}" -o "$DEVNULL" -D - "${auth[@]}" "$url/api/orders?after=$RANDOM$i" \
         | grep -iE '^(HTTP/|x-backend)' | tr -d '\r' | paste -sd' ' -
     done
   } | tee "$EV/04-failover.log"
@@ -183,29 +187,29 @@ cmd_appservice() {
     echo; run "${c[@]}" -i "$url/health"
     echo "## API cu token prin HTTPS (X-Backend alterneaza)"
     for i in 1 2 3 4; do
-      "${c[@]}" -o /dev/null -D - "${auth[@]}" "$url/api/orders?probe=$RANDOM$i" | grep -iE '^(HTTP/|x-backend|x-cache)' | tr -d '\r' | paste -sd' ' -
+      "${c[@]}" -o "$DEVNULL" -D - "${auth[@]}" "$url/api/orders?probe=$RANDOM$i" | grep -iE '^(HTTP/|x-backend|x-cache)' | tr -d '\r' | paste -sd' ' -
     done
     echo; echo "## Fara token -> 401; /metrics -> 401; /admin -> 403; HTTP -> 301"
-    printf '/api/orders fara token: %s\n' "$("${c[@]}" -o /dev/null -w '%{http_code}' "$url/api/orders")"
-    printf '/metrics fara token:    %s\n' "$("${c[@]}" -o /dev/null -w '%{http_code}' "$url/metrics")"
-    printf '/admin cu token:        %s\n' "$("${c[@]}" -o /dev/null -w '%{http_code}' -X POST "${auth[@]}" "$url/admin/cache/invalidate")"
-    printf 'http://:                %s\n' "$(curl -s -o /dev/null -w '%{http_code}' "http://${url#https://}/health")"
+    printf '/api/orders fara token: %s\n' "$("${c[@]}" -o "$DEVNULL" -w '%{http_code}' "$url/api/orders")"
+    printf '/metrics fara token:    %s\n' "$("${c[@]}" -o "$DEVNULL" -w '%{http_code}' "$url/metrics")"
+    printf '/admin cu token:        %s\n' "$("${c[@]}" -o "$DEVNULL" -w '%{http_code}' -X POST "${auth[@]}" "$url/admin/cache/invalidate")"
+    printf 'http://:                %s\n' "$(curl -s -o "$DEVNULL" -w '%{http_code}' "http://${url#https://}/health")"
     echo; echo "## DW si storage NU sunt accesibile din Internet (asteptat 403)"
     for r in dw-a dw-b storage; do
       printf '%-8s https://%s.azurewebsites.net/health -> %s\n' "$r" "$(name "$r")" \
-        "$("${c[@]}" -o /dev/null -w '%{http_code}' "https://$(name "$r").azurewebsites.net/health")"
+        "$("${c[@]}" -o "$DEVNULL" -w '%{http_code}' "https://$(name "$r").azurewebsites.net/health")"
     done
     echo; echo "## Failover: $(ts) az webapp stop dw-a"
     az webapp stop -g "$rg" -n "$(name dw-a)"
     sleep 20
     for i in $(seq 1 8); do
-      "${c[@]}" -o /dev/null -D - "${auth[@]}" "$url/api/orders?failover=$RANDOM$i" | grep -iE '^(HTTP/|x-backend)' | tr -d '\r' | paste -sd' ' -
+      "${c[@]}" -o "$DEVNULL" -D - "${auth[@]}" "$url/api/orders?failover=$RANDOM$i" | grep -iE '^(HTTP/|x-backend)' | tr -d '\r' | paste -sd' ' -
     done
     echo; echo "## $(ts) az webapp start dw-a (revenire in rotatie dupa health check)"
     az webapp start -g "$rg" -n "$(name dw-a)"
     sleep 60
     for i in $(seq 1 6); do
-      "${c[@]}" -o /dev/null -D - "${auth[@]}" "$url/api/orders?after=$RANDOM$i" | grep -iE '^(HTTP/|x-backend)' | tr -d '\r' | paste -sd' ' -
+      "${c[@]}" -o "$DEVNULL" -D - "${auth[@]}" "$url/api/orders?after=$RANDOM$i" | grep -iE '^(HTTP/|x-backend)' | tr -d '\r' | paste -sd' ' -
     done
   } 2>&1 | tee "$EV/09-app-service.log"
 }

@@ -191,6 +191,7 @@ resource "azurerm_linux_virtual_machine" "data" {
   location              = azurerm_resource_group.lab4.location
   resource_group_name   = azurerm_resource_group.lab4.name
   size                  = var.vm_size
+  disk_controller_type  = var.vm_disk_controller
   admin_username        = var.admin_username
   network_interface_ids = [azurerm_network_interface.data[0].id]
   tags                  = local.tags
@@ -226,6 +227,7 @@ resource "azurerm_linux_virtual_machine" "edge" {
   location              = azurerm_resource_group.lab4.location
   resource_group_name   = azurerm_resource_group.lab4.name
   size                  = var.vm_size
+  disk_controller_type  = var.vm_disk_controller
   admin_username        = var.admin_username
   network_interface_ids = [azurerm_network_interface.edge[0].id]
   tags                  = local.tags
