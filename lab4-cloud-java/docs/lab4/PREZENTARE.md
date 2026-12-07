@@ -109,6 +109,14 @@ Claude Desktop are deja configurat serverul `lab4-orders` (program Java separat,
 - „Arată-mi comanda ORD-2002.”
 - „Câte cereri au venit din cache? Circuit breaker-ul e închis?”
 
+**Rezervă (dacă Claude Desktop nu merge sau ai atins limita Claude):** în Git Bash rulează
+
+```bash
+bash mcp-server/scripts/demo-stdio.sh
+```
+
+Scriptul trimite serverului MCP exact mesajele pe care le trimite Claude (`initialize`, `tools/list`, `tools/call`) și afișează răspunsurile: lista celor 5 instrumente și comenzile citite din cloud.
+
 Spune: „Serverul MCP vorbește cu Claude prin stdin/stdout și cu aplicația **doar prin gateway, prin HTTPS**, cu tokenul din variabila de mediu – nu e niciun secret în cod. Logurile merg pe stderr.” Detalii: `docs/MCP_BONUS.md`.
 
 ## 8. Infrastructura ca cod (1 minut)
