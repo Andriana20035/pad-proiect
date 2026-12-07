@@ -23,7 +23,13 @@ for _ in $(seq 1 "$ATTEMPTS"); do
 done
 $live || fail "versiunea $EXPECTED nu raspunde (ultimul raspuns: ${body:-niciunul})"
 
-[ "$(code -H "Authorization: Bearer $LAB4_API_TOKEN" "$URL/api/orders")" = 200 ] || fail "GET /api/orders cu token != 200"
+# Proxy-ul poate fi sus inaintea DW/storage (pe App Service repornesc separat): reincearca.
+api=000
+for _ in $(seq 1 30); do
+  api="$(code -H "Authorization: Bearer $LAB4_API_TOKEN" "$URL/api/orders" || true)"
+  [ "$api" = 200 ] && break; sleep 5
+done
+[ "$api" = 200 ] || fail "GET /api/orders cu token != 200 (ultimul cod: $api)"
 [ "$(code "$URL/api/orders")" = 401 ] || fail "GET /api/orders fara token != 401"
 [ "$(code "$URL/metrics")" = 401 ]    || fail "/metrics este public"
 [ "$(code -X POST -H "Authorization: Bearer $LAB4_API_TOKEN" "$URL/admin/cache/invalidate")" = 403 ] || fail "/admin/ nu este blocat de nginx"
