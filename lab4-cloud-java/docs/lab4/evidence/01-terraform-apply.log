@@ -1,0 +1,1019 @@
+# terraform apply
+# 2026-12-07T21:23:25Z  (233a57475d8d)
+
+Acquiring state lock. This may take a few moments...
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # azurerm_linux_virtual_machine.data[0] will be created
+  + resource "azurerm_linux_virtual_machine" "data" {
+      + admin_username                                         = "azureuser"
+      + allow_extension_operations                             = (known after apply)
+      + bypass_platform_safety_checks_on_user_schedule_enabled = false
+      + computer_name                                          = (known after apply)
+      + custom_data                                            = (sensitive value)
+      + disable_password_authentication                        = (known after apply)
+      + disk_controller_type                                   = "NVMe"
+      + extensions_time_budget                                 = "PT1H30M"
+      + id                                                     = (known after apply)
+      + location                                               = "swedencentral"
+      + max_bid_price                                          = -1
+      + name                                                   = "pad4-data"
+      + network_interface_ids                                  = (known after apply)
+      + os_managed_disk_id                                     = (known after apply)
+      + patch_assessment_mode                                  = (known after apply)
+      + patch_mode                                             = (known after apply)
+      + platform_fault_domain                                  = -1
+      + priority                                               = "Regular"
+      + private_ip_address                                     = (known after apply)
+      + private_ip_addresses                                   = (known after apply)
+      + provision_vm_agent                                     = (known after apply)
+      + public_ip_address                                      = (known after apply)
+      + public_ip_addresses                                    = (known after apply)
+      + resource_group_name                                    = "pad4-rg"
+      + size                                                   = "Standard_D2als_v6"
+      + tags                                                   = {
+          + "project" = "pad-lab4"
+        }
+      + virtual_machine_id                                     = (known after apply)
+      + vm_agent_platform_updates_enabled                      = (known after apply)
+
+      + admin_ssh_key {
+          + public_key = <<-EOT
+                ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHdz2HlnjA2z80MJ/k1Bs/J6CxLSr7JdEBQYa6oUwR+S golba@Andriana
+            EOT
+          + username   = "azureuser"
+        }
+
+      + os_disk {
+          + caching                   = "ReadWrite"
+          + disk_size_gb              = (known after apply)
+          + id                        = (known after apply)
+          + name                      = (known after apply)
+          + storage_account_type      = "Standard_LRS"
+          + write_accelerator_enabled = false
+        }
+
+      + source_image_reference {
+          + offer     = "ubuntu-24_04-lts"
+          + publisher = "Canonical"
+          + sku       = "server"
+          + version   = "latest"
+        }
+
+      + termination_notification (known after apply)
+    }
+
+  # azurerm_linux_virtual_machine.edge[0] will be created
+  + resource "azurerm_linux_virtual_machine" "edge" {
+      + admin_username                                         = "azureuser"
+      + allow_extension_operations                             = (known after apply)
+      + bypass_platform_safety_checks_on_user_schedule_enabled = false
+      + computer_name                                          = (known after apply)
+      + custom_data                                            = (sensitive value)
+      + disable_password_authentication                        = (known after apply)
+      + disk_controller_type                                   = "NVMe"
+      + extensions_time_budget                                 = "PT1H30M"
+      + id                                                     = (known after apply)
+      + location                                               = "swedencentral"
+      + max_bid_price                                          = -1
+      + name                                                   = "pad4-edge"
+      + network_interface_ids                                  = (known after apply)
+      + os_managed_disk_id                                     = (known after apply)
+      + patch_assessment_mode                                  = (known after apply)
+      + patch_mode                                             = (known after apply)
+      + platform_fault_domain                                  = -1
+      + priority                                               = "Regular"
+      + private_ip_address                                     = (known after apply)
+      + private_ip_addresses                                   = (known after apply)
+      + provision_vm_agent                                     = (known after apply)
+      + public_ip_address                                      = (known after apply)
+      + public_ip_addresses                                    = (known after apply)
+      + resource_group_name                                    = "pad4-rg"
+      + size                                                   = "Standard_D2als_v6"
+      + tags                                                   = {
+          + "project" = "pad-lab4"
+        }
+      + virtual_machine_id                                     = (known after apply)
+      + vm_agent_platform_updates_enabled                      = (known after apply)
+
+      + admin_ssh_key {
+          + public_key = <<-EOT
+                ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHdz2HlnjA2z80MJ/k1Bs/J6CxLSr7JdEBQYa6oUwR+S golba@Andriana
+            EOT
+          + username   = "azureuser"
+        }
+
+      + os_disk {
+          + caching                   = "ReadWrite"
+          + disk_size_gb              = (known after apply)
+          + id                        = (known after apply)
+          + name                      = (known after apply)
+          + storage_account_type      = "Standard_LRS"
+          + write_accelerator_enabled = false
+        }
+
+      + source_image_reference {
+          + offer     = "ubuntu-24_04-lts"
+          + publisher = "Canonical"
+          + sku       = "server"
+          + version   = "latest"
+        }
+
+      + termination_notification (known after apply)
+    }
+
+  # azurerm_linux_web_app.svc["dw-a"] will be created
+  + resource "azurerm_linux_web_app" "svc" {
+      + app_settings                                   = {
+          + "HEALTH_PORT"                         = "9011"
+          + "JAVA_TOOL_OPTIONS"                   = "-Xmx192m -XX:+UseSerialGC -Xss512k -XX:+ExitOnOutOfMemoryError"
+          + "LAB3_BIND_HOST"                      = "0.0.0.0"
+          + "LAB3_STORAGE_URL"                    = "https://pad4-storage-df7339.azurewebsites.net"
+          + "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
+          + "WEBSITES_PORT"                       = "9011"
+        }
+      + client_affinity_enabled                        = false
+      + client_certificate_enabled                     = false
+      + client_certificate_mode                        = "Required"
+      + custom_domain_verification_id                  = (sensitive value)
+      + default_hostname                               = (known after apply)
+      + enabled                                        = true
+      + ftp_publish_basic_authentication_enabled       = false
+      + hosting_environment_id                         = (known after apply)
+      + https_only                                     = true
+      + id                                             = (known after apply)
+      + key_vault_reference_identity_id                = (known after apply)
+      + kind                                           = (known after apply)
+      + location                                       = "swedencentral"
+      + name                                           = "pad4-dw-a-df7339"
+      + outbound_ip_address_list                       = (known after apply)
+      + outbound_ip_addresses                          = (known after apply)
+      + possible_outbound_ip_address_list              = (known after apply)
+      + possible_outbound_ip_addresses                 = (known after apply)
+      + public_network_access_enabled                  = true
+      + resource_group_name                            = "pad4-rg"
+      + service_plan_id                                = (known after apply)
+      + site_credential                                = (sensitive value)
+      + tags                                           = {
+          + "project" = "pad-lab4"
+          + "role"    = "dw-a"
+        }
+      + virtual_network_backup_restore_enabled         = false
+      + virtual_network_subnet_id                      = (known after apply)
+      + vnet_image_pull_enabled                        = false
+      + webdeploy_publish_basic_authentication_enabled = false
+      + zip_deploy_file                                = (known after apply)
+
+      + logs {
+          + detailed_error_messages = false
+          + failed_request_tracing  = false
+
+          + http_logs {
+              + file_system {
+                  + retention_in_days = 3
+                  + retention_in_mb   = 35
+                }
+            }
+        }
+
+      + site_config {
+          + always_on                               = true
+          + app_command_line                        = "backend 9011 dw-a"
+          + container_registry_use_managed_identity = false
+          + default_documents                       = (known after apply)
+          + detailed_error_logging_enabled          = (known after apply)
+          + ftps_state                              = "Disabled"
+          + health_check_eviction_time_in_min       = 5
+          + health_check_path                       = "/health"
+          + http2_enabled                           = true
+          + ip_restriction_default_action           = "Deny"
+          + linux_fx_version                        = (known after apply)
+          + load_balancing_mode                     = "LeastRequests"
+          + local_mysql_enabled                     = false
+          + managed_pipeline_mode                   = "Integrated"
+          + minimum_tls_version                     = "1.2"
+          + remote_debugging_enabled                = false
+          + remote_debugging_version                = (known after apply)
+          + scm_ip_restriction_default_action       = "Deny"
+          + scm_minimum_tls_version                 = "1.2"
+          + scm_type                                = (known after apply)
+          + scm_use_main_ip_restriction             = false
+          + use_32_bit_worker                       = true
+          + vnet_route_all_enabled                  = true
+          + websockets_enabled                      = false
+          + worker_count                            = (known after apply)
+
+          + application_stack {
+              + docker_image_name   = "andriana20035/lab4-app:latest"
+              + docker_registry_url = "https://ghcr.io"
+            }
+
+          + ip_restriction {
+              + action                    = "Allow"
+              + name                      = "only-from-lab4-apps"
+              + priority                  = 100
+              + virtual_network_subnet_id = (known after apply)
+            }
+        }
+    }
+
+  # azurerm_linux_web_app.svc["dw-b"] will be created
+  + resource "azurerm_linux_web_app" "svc" {
+      + app_settings                                   = {
+          + "HEALTH_PORT"                         = "9012"
+          + "JAVA_TOOL_OPTIONS"                   = "-Xmx192m -XX:+UseSerialGC -Xss512k -XX:+ExitOnOutOfMemoryError"
+          + "LAB3_BIND_HOST"                      = "0.0.0.0"
+          + "LAB3_STORAGE_URL"                    = "https://pad4-storage-df7339.azurewebsites.net"
+          + "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
+          + "WEBSITES_PORT"                       = "9012"
+        }
+      + client_affinity_enabled                        = false
+      + client_certificate_enabled                     = false
+      + client_certificate_mode                        = "Required"
+      + custom_domain_verification_id                  = (sensitive value)
+      + default_hostname                               = (known after apply)
+      + enabled                                        = true
+      + ftp_publish_basic_authentication_enabled       = false
+      + hosting_environment_id                         = (known after apply)
+      + https_only                                     = true
+      + id                                             = (known after apply)
+      + key_vault_reference_identity_id                = (known after apply)
+      + kind                                           = (known after apply)
+      + location                                       = "swedencentral"
+      + name                                           = "pad4-dw-b-df7339"
+      + outbound_ip_address_list                       = (known after apply)
+      + outbound_ip_addresses                          = (known after apply)
+      + possible_outbound_ip_address_list              = (known after apply)
+      + possible_outbound_ip_addresses                 = (known after apply)
+      + public_network_access_enabled                  = true
+      + resource_group_name                            = "pad4-rg"
+      + service_plan_id                                = (known after apply)
+      + site_credential                                = (sensitive value)
+      + tags                                           = {
+          + "project" = "pad-lab4"
+          + "role"    = "dw-b"
+        }
+      + virtual_network_backup_restore_enabled         = false
+      + virtual_network_subnet_id                      = (known after apply)
+      + vnet_image_pull_enabled                        = false
+      + webdeploy_publish_basic_authentication_enabled = false
+      + zip_deploy_file                                = (known after apply)
+
+      + logs {
+          + detailed_error_messages = false
+          + failed_request_tracing  = false
+
+          + http_logs {
+              + file_system {
+                  + retention_in_days = 3
+                  + retention_in_mb   = 35
+                }
+            }
+        }
+
+      + site_config {
+          + always_on                               = true
+          + app_command_line                        = "backend 9012 dw-b"
+          + container_registry_use_managed_identity = false
+          + default_documents                       = (known after apply)
+          + detailed_error_logging_enabled          = (known after apply)
+          + ftps_state                              = "Disabled"
+          + health_check_eviction_time_in_min       = 5
+          + health_check_path                       = "/health"
+          + http2_enabled                           = true
+          + ip_restriction_default_action           = "Deny"
+          + linux_fx_version                        = (known after apply)
+          + load_balancing_mode                     = "LeastRequests"
+          + local_mysql_enabled                     = false
+          + managed_pipeline_mode                   = "Integrated"
+          + minimum_tls_version                     = "1.2"
+          + remote_debugging_enabled                = false
+          + remote_debugging_version                = (known after apply)
+          + scm_ip_restriction_default_action       = "Deny"
+          + scm_minimum_tls_version                 = "1.2"
+          + scm_type                                = (known after apply)
+          + scm_use_main_ip_restriction             = false
+          + use_32_bit_worker                       = true
+          + vnet_route_all_enabled                  = true
+          + websockets_enabled                      = false
+          + worker_count                            = (known after apply)
+
+          + application_stack {
+              + docker_image_name   = "andriana20035/lab4-app:latest"
+              + docker_registry_url = "https://ghcr.io"
+            }
+
+          + ip_restriction {
+              + action                    = "Allow"
+              + name                      = "only-from-lab4-apps"
+              + priority                  = 100
+              + virtual_network_subnet_id = (known after apply)
+            }
+        }
+    }
+
+  # azurerm_linux_web_app.svc["proxy"] will be created
+  + resource "azurerm_linux_web_app" "svc" {
+      + app_settings                                   = {
+          + "HEALTH_PORT"                         = "18080"
+          + "JAVA_TOOL_OPTIONS"                   = "-Xmx192m -XX:+UseSerialGC -Xss512k -XX:+ExitOnOutOfMemoryError"
+          + "LAB3_BACKENDS"                       = "https://pad4-dw-a-df7339.azurewebsites.net,https://pad4-dw-b-df7339.azurewebsites.net"
+          + "LAB3_BIND_HOST"                      = "0.0.0.0"
+          + "LAB4_API_TOKEN"                      = (sensitive value)
+          + "LAB4_BLOCK_ADMIN"                    = "true"
+          + "LAB4_VERSION"                        = "latest"
+          + "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "false"
+          + "WEBSITES_PORT"                       = "18080"
+        }
+      + client_affinity_enabled                        = false
+      + client_certificate_enabled                     = false
+      + client_certificate_mode                        = "Required"
+      + custom_domain_verification_id                  = (sensitive value)
+      + default_hostname                               = (known after apply)
+      + enabled                                        = true
+      + ftp_publish_basic_authentication_enabled       = false
+      + hosting_environment_id                         = (known after apply)
+      + https_only                                     = true
+      + id                                             = (known after apply)
+      + key_vault_reference_identity_id                = (known after apply)
+      + kind                                           = (known after apply)
+      + location                                       = "swedencentral"
+      + name                                           = "pad4-proxy-df7339"
+      + outbound_ip_address_list                       = (known after apply)
+      + outbound_ip_addresses                          = (known after apply)
+      + possible_outbound_ip_address_list              = (known after apply)
+      + possible_outbound_ip_addresses                 = (known after apply)
+      + public_network_access_enabled                  = true
+      + resource_group_name                            = "pad4-rg"
+      + service_plan_id                                = (known after apply)
+      + site_credential                                = (sensitive value)
+      + tags                                           = {
+          + "project" = "pad-lab4"
+          + "role"    = "proxy"
+        }
+      + virtual_network_backup_restore_enabled         = false
+      + virtual_network_subnet_id                      = (known after apply)
+      + vnet_image_pull_enabled                        = false
+      + webdeploy_publish_basic_authentication_enabled = false
+      + zip_deploy_file                                = (known after apply)
+
+      + logs {
+          + detailed_error_messages = false
+          + failed_request_tracing  = false
+
+          + http_logs {
+              + file_system {
+                  + retention_in_days = 3
+                  + retention_in_mb   = 35
+                }
+            }
+        }
+
+      + site_config {
+          + always_on                               = true
+          + app_command_line                        = "proxy"
+          + container_registry_use_managed_identity = false
+          + default_documents                       = (known after apply)
+          + detailed_error_logging_enabled          = (known after apply)
+          + ftps_state                              = "Disabled"
+          + health_check_eviction_time_in_min       = 5
+          + health_check_path                       = "/health"
+          + http2_enabled                           = true
+          + ip_restriction_default_action           = "Allow"
+          + linux_fx_version                        = (known after apply)
+          + load_balancing_mode                     = "LeastRequests"
+          + local_mysql_enabled                     = false
+          + managed_pipeline_mode                   = "Integrated"
+          + minimum_tls_version                     = "1.2"
+          + remote_debugging_enabled                = false
+          + remote_debugging_version                = (known after apply)
+          + scm_ip_restriction_default_action       = "Deny"
+          + scm_minimum_tls_version                 = "1.2"
+          + scm_type                                = (known after apply)
+          + scm_use_main_ip_restriction             = false
+          + use_32_bit_worker                       = true
+          + vnet_route_all_enabled                  = true
+          + websockets_enabled                      = false
+          + worker_count                            = (known after apply)
+
+          + application_stack {
+              + docker_image_name   = "andriana20035/lab4-app:latest"
+              + docker_registry_url = "https://ghcr.io"
+            }
+        }
+    }
+
+  # azurerm_linux_web_app.svc["storage"] will be created
+  + resource "azurerm_linux_web_app" "svc" {
+      + app_settings                                   = {
+          + "HEALTH_PORT"                         = "9020"
+          + "JAVA_TOOL_OPTIONS"                   = "-Xmx192m -XX:+UseSerialGC -Xss512k -XX:+ExitOnOutOfMemoryError"
+          + "LAB3_BIND_HOST"                      = "0.0.0.0"
+          + "LAB3_DATA_FILE"                      = "/home/data/warehouse.properties"
+          + "WEBSITES_ENABLE_APP_SERVICE_STORAGE" = "true"
+          + "WEBSITES_PORT"                       = "9020"
+        }
+      + client_affinity_enabled                        = false
+      + client_certificate_enabled                     = false
+      + client_certificate_mode                        = "Required"
+      + custom_domain_verification_id                  = (sensitive value)
+      + default_hostname                               = (known after apply)
+      + enabled                                        = true
+      + ftp_publish_basic_authentication_enabled       = false
+      + hosting_environment_id                         = (known after apply)
+      + https_only                                     = true
+      + id                                             = (known after apply)
+      + key_vault_reference_identity_id                = (known after apply)
+      + kind                                           = (known after apply)
+      + location                                       = "swedencentral"
+      + name                                           = "pad4-storage-df7339"
+      + outbound_ip_address_list                       = (known after apply)
+      + outbound_ip_addresses                          = (known after apply)
+      + possible_outbound_ip_address_list              = (known after apply)
+      + possible_outbound_ip_addresses                 = (known after apply)
+      + public_network_access_enabled                  = true
+      + resource_group_name                            = "pad4-rg"
+      + service_plan_id                                = (known after apply)
+      + site_credential                                = (sensitive value)
+      + tags                                           = {
+          + "project" = "pad-lab4"
+          + "role"    = "storage"
+        }
+      + virtual_network_backup_restore_enabled         = false
+      + virtual_network_subnet_id                      = (known after apply)
+      + vnet_image_pull_enabled                        = false
+      + webdeploy_publish_basic_authentication_enabled = false
+      + zip_deploy_file                                = (known after apply)
+
+      + logs {
+          + detailed_error_messages = false
+          + failed_request_tracing  = false
+
+          + http_logs {
+              + file_system {
+                  + retention_in_days = 3
+                  + retention_in_mb   = 35
+                }
+            }
+        }
+
+      + site_config {
+          + always_on                               = true
+          + app_command_line                        = "storage 9020"
+          + container_registry_use_managed_identity = false
+          + default_documents                       = (known after apply)
+          + detailed_error_logging_enabled          = (known after apply)
+          + ftps_state                              = "Disabled"
+          + health_check_eviction_time_in_min       = 5
+          + health_check_path                       = "/health"
+          + http2_enabled                           = true
+          + ip_restriction_default_action           = "Deny"
+          + linux_fx_version                        = (known after apply)
+          + load_balancing_mode                     = "LeastRequests"
+          + local_mysql_enabled                     = false
+          + managed_pipeline_mode                   = "Integrated"
+          + minimum_tls_version                     = "1.2"
+          + remote_debugging_enabled                = false
+          + remote_debugging_version                = (known after apply)
+          + scm_ip_restriction_default_action       = "Deny"
+          + scm_minimum_tls_version                 = "1.2"
+          + scm_type                                = (known after apply)
+          + scm_use_main_ip_restriction             = false
+          + use_32_bit_worker                       = true
+          + vnet_route_all_enabled                  = true
+          + websockets_enabled                      = false
+          + worker_count                            = (known after apply)
+
+          + application_stack {
+              + docker_image_name   = "andriana20035/lab4-app:latest"
+              + docker_registry_url = "https://ghcr.io"
+            }
+
+          + ip_restriction {
+              + action                    = "Allow"
+              + name                      = "only-from-lab4-apps"
+              + priority                  = 100
+              + virtual_network_subnet_id = (known after apply)
+            }
+        }
+    }
+
+  # azurerm_network_interface.data[0] will be created
+  + resource "azurerm_network_interface" "data" {
+      + accelerated_networking_enabled = false
+      + applied_dns_servers            = (known after apply)
+      + id                             = (known after apply)
+      + internal_domain_name_suffix    = (known after apply)
+      + ip_forwarding_enabled          = false
+      + location                       = "swedencentral"
+      + mac_address                    = (known after apply)
+      + name                           = "pad4-data-nic"
+      + private_ip_address             = (known after apply)
+      + private_ip_addresses           = (known after apply)
+      + resource_group_name            = "pad4-rg"
+      + tags                           = {
+          + "project" = "pad-lab4"
+        }
+      + virtual_machine_id             = (known after apply)
+
+      + ip_configuration {
+          + gateway_load_balancer_frontend_ip_configuration_id = (known after apply)
+          + name                                               = "primary"
+          + primary                                            = (known after apply)
+          + private_ip_address                                 = "10.10.1.5"
+          + private_ip_address_allocation                      = "Static"
+          + private_ip_address_version                         = "IPv4"
+          + public_ip_address_id                               = (known after apply)
+          + subnet_id                                          = (known after apply)
+        }
+    }
+
+  # azurerm_network_interface.edge[0] will be created
+  + resource "azurerm_network_interface" "edge" {
+      + accelerated_networking_enabled = false
+      + applied_dns_servers            = (known after apply)
+      + id                             = (known after apply)
+      + internal_domain_name_suffix    = (known after apply)
+      + ip_forwarding_enabled          = false
+      + location                       = "swedencentral"
+      + mac_address                    = (known after apply)
+      + name                           = "pad4-edge-nic"
+      + private_ip_address             = (known after apply)
+      + private_ip_addresses           = (known after apply)
+      + resource_group_name            = "pad4-rg"
+      + tags                           = {
+          + "project" = "pad-lab4"
+        }
+      + virtual_machine_id             = (known after apply)
+
+      + ip_configuration {
+          + gateway_load_balancer_frontend_ip_configuration_id = (known after apply)
+          + name                                               = "primary"
+          + primary                                            = (known after apply)
+          + private_ip_address                                 = "10.10.1.4"
+          + private_ip_address_allocation                      = "Static"
+          + private_ip_address_version                         = "IPv4"
+          + public_ip_address_id                               = (known after apply)
+          + subnet_id                                          = (known after apply)
+        }
+    }
+
+  # azurerm_network_interface_security_group_association.data[0] will be created
+  + resource "azurerm_network_interface_security_group_association" "data" {
+      + id                        = (known after apply)
+      + network_interface_id      = (known after apply)
+      + network_security_group_id = (known after apply)
+    }
+
+  # azurerm_network_interface_security_group_association.edge[0] will be created
+  + resource "azurerm_network_interface_security_group_association" "edge" {
+      + id                        = (known after apply)
+      + network_interface_id      = (known after apply)
+      + network_security_group_id = (known after apply)
+    }
+
+  # azurerm_network_security_group.data will be created
+  + resource "azurerm_network_security_group" "data" {
+      + id                  = (known after apply)
+      + location            = "swedencentral"
+      + name                = "pad4-data-nsg"
+      + resource_group_name = "pad4-rg"
+      + security_rule       = [
+          + {
+              + access                                     = "Allow"
+              + destination_address_prefix                 = "*"
+              + destination_address_prefixes               = []
+              + destination_application_security_group_ids = []
+              + destination_port_ranges                    = [
+                  + "9011",
+                  + "9012",
+                ]
+              + direction                                  = "Inbound"
+              + name                                       = "dw-from-edge"
+              + priority                                   = 100
+              + protocol                                   = "Tcp"
+              + source_address_prefix                      = "10.10.1.4"
+              + source_address_prefixes                    = []
+              + source_application_security_group_ids      = []
+              + source_port_range                          = "*"
+              + source_port_ranges                         = []
+                # (2 unchanged attributes hidden)
+            },
+          + {
+              + access                                     = "Allow"
+              + destination_address_prefix                 = "*"
+              + destination_address_prefixes               = []
+              + destination_application_security_group_ids = []
+              + destination_port_range                     = "22"
+              + destination_port_ranges                    = []
+              + direction                                  = "Inbound"
+              + name                                       = "ssh-from-edge"
+              + priority                                   = 110
+              + protocol                                   = "Tcp"
+              + source_address_prefix                      = "10.10.1.4"
+              + source_address_prefixes                    = []
+              + source_application_security_group_ids      = []
+              + source_port_range                          = "*"
+              + source_port_ranges                         = []
+                # (1 unchanged attribute hidden)
+            },
+          + {
+              + access                                     = "Deny"
+              + destination_address_prefix                 = "*"
+              + destination_address_prefixes               = []
+              + destination_application_security_group_ids = []
+              + destination_port_range                     = "*"
+              + destination_port_ranges                    = []
+              + direction                                  = "Inbound"
+              + name                                       = "deny-everything-else"
+              + priority                                   = 4000
+              + protocol                                   = "*"
+              + source_address_prefix                      = "*"
+              + source_address_prefixes                    = []
+              + source_application_security_group_ids      = []
+              + source_port_range                          = "*"
+              + source_port_ranges                         = []
+                # (1 unchanged attribute hidden)
+            },
+        ]
+      + tags                = {
+          + "project" = "pad-lab4"
+        }
+    }
+
+  # azurerm_network_security_group.edge will be created
+  + resource "azurerm_network_security_group" "edge" {
+      + id                  = (known after apply)
+      + location            = "swedencentral"
+      + name                = "pad4-edge-nsg"
+      + resource_group_name = "pad4-rg"
+      + security_rule       = [
+          + {
+              + access                                     = "Allow"
+              + destination_address_prefix                 = "*"
+              + destination_address_prefixes               = []
+              + destination_application_security_group_ids = []
+              + destination_port_ranges                    = [
+                  + "443",
+                  + "80",
+                ]
+              + direction                                  = "Inbound"
+              + name                                       = "http-https-from-internet"
+              + priority                                   = 100
+              + protocol                                   = "Tcp"
+              + source_address_prefix                      = "Internet"
+              + source_address_prefixes                    = []
+              + source_application_security_group_ids      = []
+              + source_port_range                          = "*"
+              + source_port_ranges                         = []
+                # (2 unchanged attributes hidden)
+            },
+        ]
+      + tags                = {
+          + "project" = "pad-lab4"
+        }
+    }
+
+  # azurerm_public_ip.data_egress[0] will be created
+  + resource "azurerm_public_ip" "data_egress" {
+      + allocation_method       = "Static"
+      + ddos_protection_mode    = "VirtualNetworkInherited"
+      + fqdn                    = (known after apply)
+      + id                      = (known after apply)
+      + idle_timeout_in_minutes = 4
+      + ip_address              = (known after apply)
+      + ip_version              = "IPv4"
+      + location                = "swedencentral"
+      + name                    = "pad4-data-egress-ip"
+      + resource_group_name     = "pad4-rg"
+      + sku                     = "Standard"
+      + sku_tier                = "Regional"
+      + tags                    = {
+          + "project" = "pad-lab4"
+        }
+    }
+
+  # azurerm_public_ip.edge[0] will be created
+  + resource "azurerm_public_ip" "edge" {
+      + allocation_method       = "Static"
+      + ddos_protection_mode    = "VirtualNetworkInherited"
+      + domain_name_label       = "pad4-df7339"
+      + fqdn                    = (known after apply)
+      + id                      = (known after apply)
+      + idle_timeout_in_minutes = 4
+      + ip_address              = (known after apply)
+      + ip_version              = "IPv4"
+      + location                = "swedencentral"
+      + name                    = "pad4-edge-ip"
+      + resource_group_name     = "pad4-rg"
+      + sku                     = "Standard"
+      + sku_tier                = "Regional"
+      + tags                    = {
+          + "project" = "pad-lab4"
+        }
+    }
+
+  # azurerm_resource_group.lab4 will be created
+  + resource "azurerm_resource_group" "lab4" {
+      + id       = (known after apply)
+      + location = "swedencentral"
+      + name     = "pad4-rg"
+      + tags     = {
+          + "project" = "pad-lab4"
+        }
+    }
+
+  # azurerm_role_assignment.github_deploy[0] will be created
+  + resource "azurerm_role_assignment" "github_deploy" {
+      + condition_version                = (known after apply)
+      + id                               = (known after apply)
+      + name                             = (known after apply)
+      + principal_id                     = "<deploy-principal-id>"
+      + principal_type                   = "ServicePrincipal"
+      + role_definition_id               = (known after apply)
+      + role_definition_name             = "Virtual Machine Contributor"
+      + scope                            = (known after apply)
+      + skip_service_principal_aad_check = (known after apply)
+    }
+
+  # azurerm_role_assignment.github_deploy_webapps[0] will be created
+  + resource "azurerm_role_assignment" "github_deploy_webapps" {
+      + condition_version                = (known after apply)
+      + id                               = (known after apply)
+      + name                             = (known after apply)
+      + principal_id                     = "<deploy-principal-id>"
+      + principal_type                   = "ServicePrincipal"
+      + role_definition_id               = (known after apply)
+      + role_definition_name             = "Website Contributor"
+      + scope                            = (known after apply)
+      + skip_service_principal_aad_check = (known after apply)
+    }
+
+  # azurerm_service_plan.lab4[0] will be created
+  + resource "azurerm_service_plan" "lab4" {
+      + id                              = (known after apply)
+      + kind                            = (known after apply)
+      + location                        = "swedencentral"
+      + maximum_elastic_worker_count    = (known after apply)
+      + name                            = "pad4-plan"
+      + os_type                         = "Linux"
+      + per_site_scaling_enabled        = false
+      + premium_plan_auto_scale_enabled = false
+      + reserved                        = (known after apply)
+      + resource_group_name             = "pad4-rg"
+      + sku_name                        = "B1"
+      + tags                            = {
+          + "project" = "pad-lab4"
+        }
+      + worker_count                    = 1
+    }
+
+  # azurerm_subnet.app will be created
+  + resource "azurerm_subnet" "app" {
+      + address_prefixes                              = [
+          + "10.10.1.0/24",
+        ]
+      + default_outbound_access_enabled               = true
+      + id                                            = (known after apply)
+      + name                                          = "app"
+      + private_endpoint_network_policies             = "Disabled"
+      + private_link_service_network_policies_enabled = true
+      + resource_group_name                           = "pad4-rg"
+      + virtual_network_name                          = "pad4-vnet"
+    }
+
+  # azurerm_subnet.appsvc[0] will be created
+  + resource "azurerm_subnet" "appsvc" {
+      + address_prefixes                              = [
+          + "10.10.2.0/24",
+        ]
+      + default_outbound_access_enabled               = true
+      + id                                            = (known after apply)
+      + name                                          = "appsvc-integration"
+      + private_endpoint_network_policies             = "Disabled"
+      + private_link_service_network_policies_enabled = true
+      + resource_group_name                           = "pad4-rg"
+      + service_endpoints                             = [
+          + "Microsoft.Web",
+        ]
+      + virtual_network_name                          = "pad4-vnet"
+
+      + delegation {
+          + name = "appsvc"
+
+          + service_delegation {
+              + actions = [
+                  + "Microsoft.Network/virtualNetworks/subnets/action",
+                ]
+              + name    = "Microsoft.Web/serverFarms"
+            }
+        }
+    }
+
+  # azurerm_virtual_network.lab4 will be created
+  + resource "azurerm_virtual_network" "lab4" {
+      + address_space                  = [
+          + "10.10.0.0/16",
+        ]
+      + dns_servers                    = (known after apply)
+      + guid                           = (known after apply)
+      + id                             = (known after apply)
+      + location                       = "swedencentral"
+      + name                           = "pad4-vnet"
+      + private_endpoint_vnet_policies = "Disabled"
+      + resource_group_name            = "pad4-rg"
+      + subnet                         = (known after apply)
+      + tags                           = {
+          + "project" = "pad-lab4"
+        }
+    }
+
+Plan: 21 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  ~ app_service_apps  = {
+      ~ dw-a    = "pad-lab4-dw-a-df7339" -> "pad4-dw-a-df7339"
+      ~ dw-b    = "pad-lab4-dw-b-df7339" -> "pad4-dw-b-df7339"
+      ~ proxy   = "pad-lab4-proxy-df7339" -> "pad4-proxy-df7339"
+      ~ storage = "pad-lab4-storage-df7339" -> "pad4-storage-df7339"
+    }
+  + app_service_url   = (known after apply)
+  ~ data_vm_name      = "pad-lab4-data" -> "pad4-data"
+  ~ demo_commands     = {
+      ~ app_dw_public  = "curl -s -o /dev/null -w '%{http_code}' https://pad-lab4-dw-a-df7339.azurewebsites.net/health   # 403: DW nu este public" -> "curl -s -o /dev/null -w '%{http_code}' https://pad4-dw-a-df7339.azurewebsites.net/health   # 403: DW nu este public"
+      ~ app_logs_proxy = "az webapp log tail -g pad-lab4-rg -n pad-lab4-proxy-df7339" -> "az webapp log tail -g pad4-rg -n pad4-proxy-df7339"
+      ~ app_start_dw_a = "az webapp start -g pad-lab4-rg -n pad-lab4-dw-a-df7339" -> "az webapp start -g pad4-rg -n pad4-dw-a-df7339"
+      ~ app_stop_dw_a  = "az webapp stop -g pad-lab4-rg -n pad-lab4-dw-a-df7339" -> "az webapp stop -g pad4-rg -n pad4-dw-a-df7339"
+      ~ vm_containers  = "az vm run-command invoke -g pad-lab4-rg -n pad-lab4-data --command-id RunShellScript --scripts 'docker ps'" -> "az vm run-command invoke -g pad4-rg -n pad4-data --command-id RunShellScript --scripts 'docker ps'"
+      ~ vm_start_dw_a  = "az vm run-command invoke -g pad-lab4-rg -n pad-lab4-data --command-id RunShellScript --scripts 'cd /opt/lab4 && docker compose start backend-a'" -> "az vm run-command invoke -g pad4-rg -n pad4-data --command-id RunShellScript --scripts 'cd /opt/lab4 && docker compose start backend-a'"
+      ~ vm_stop_dw_a   = "az vm run-command invoke -g pad-lab4-rg -n pad-lab4-data --command-id RunShellScript --scripts 'cd /opt/lab4 && docker compose stop backend-a'" -> "az vm run-command invoke -g pad4-rg -n pad4-data --command-id RunShellScript --scripts 'cd /opt/lab4 && docker compose stop backend-a'"
+    }
+  ~ edge_public_ip    = "20.91.254.123" -> (known after apply)
+  ~ edge_vm_name      = "pad-lab4-edge" -> "pad4-edge"
+  ~ gateway_fqdn      = "pad-lab4-df7339.swedencentral.cloudapp.azure.com" -> (known after apply)
+  ~ gateway_url       = "https://pad-lab4-df7339.swedencentral.cloudapp.azure.com" -> (known after apply)
+  ~ resource_group    = "pad-lab4-rg" -> "pad4-rg"
+azurerm_resource_group.lab4: Creating...
+azurerm_resource_group.lab4: Still creating... [00m10s elapsed]
+azurerm_resource_group.lab4: Still creating... [00m20s elapsed]
+azurerm_resource_group.lab4: Creation complete after 22s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg]
+azurerm_virtual_network.lab4: Creating...
+azurerm_role_assignment.github_deploy[0]: Creating...
+azurerm_service_plan.lab4[0]: Creating...
+azurerm_public_ip.data_egress[0]: Creating...
+azurerm_role_assignment.github_deploy_webapps[0]: Creating...
+azurerm_network_security_group.edge: Creating...
+azurerm_public_ip.edge[0]: Creating...
+azurerm_network_security_group.data: Creating...
+azurerm_public_ip.data_egress[0]: Creation complete after 3s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/publicIPAddresses/pad4-data-egress-ip]
+azurerm_network_security_group.edge: Creation complete after 3s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/networkSecurityGroups/pad4-edge-nsg]
+azurerm_network_security_group.data: Creation complete after 4s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/networkSecurityGroups/pad4-data-nsg]
+azurerm_virtual_network.lab4: Creation complete after 6s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/virtualNetworks/pad4-vnet]
+azurerm_subnet.appsvc[0]: Creating...
+azurerm_subnet.app: Creating...
+azurerm_public_ip.edge[0]: Creation complete after 7s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/publicIPAddresses/pad4-edge-ip]
+azurerm_role_assignment.github_deploy[0]: Still creating... [00m10s elapsed]
+azurerm_service_plan.lab4[0]: Still creating... [00m10s elapsed]
+azurerm_role_assignment.github_deploy_webapps[0]: Still creating... [00m10s elapsed]
+azurerm_subnet.app: Creation complete after 5s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/virtualNetworks/pad4-vnet/subnets/app]
+azurerm_network_interface.data[0]: Creating...
+azurerm_network_interface.edge[0]: Creating...
+azurerm_subnet.appsvc[0]: Still creating... [00m10s elapsed]
+azurerm_subnet.appsvc[0]: Creation complete after 10s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/virtualNetworks/pad4-vnet/subnets/appsvc-integration]
+azurerm_service_plan.lab4[0]: Creation complete after 17s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Web/serverFarms/pad4-plan]
+azurerm_linux_web_app.svc["proxy"]: Creating...
+azurerm_linux_web_app.svc["dw-a"]: Creating...
+azurerm_linux_web_app.svc["storage"]: Creating...
+azurerm_linux_web_app.svc["dw-b"]: Creating...
+azurerm_network_interface.data[0]: Creation complete after 7s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/networkInterfaces/pad4-data-nic]
+azurerm_network_interface_security_group_association.data[0]: Creating...
+azurerm_linux_virtual_machine.data[0]: Creating...
+azurerm_role_assignment.github_deploy[0]: Still creating... [00m20s elapsed]
+azurerm_role_assignment.github_deploy_webapps[0]: Still creating... [00m20s elapsed]
+azurerm_network_interface.edge[0]: Creation complete after 10s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/networkInterfaces/pad4-edge-nic]
+azurerm_network_interface_security_group_association.data[0]: Creation complete after 4s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/networkInterfaces/pad4-data-nic|/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/networkSecurityGroups/pad4-data-nsg]
+azurerm_network_interface_security_group_association.edge[0]: Creating...
+azurerm_network_interface_security_group_association.edge[0]: Creation complete after 3s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/networkInterfaces/pad4-edge-nic|/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Network/networkSecurityGroups/pad4-edge-nsg]
+azurerm_role_assignment.github_deploy_webapps[0]: Creation complete after 26s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Authorization/roleAssignments/b4cdefd9-28d0-0269-ce3b-b5d759450a38]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [00m10s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [00m10s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [00m10s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [00m10s elapsed]
+azurerm_role_assignment.github_deploy[0]: Creation complete after 27s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Authorization/roleAssignments/28cafdde-2a3d-501b-dfe6-1023abf41055]
+azurerm_linux_virtual_machine.data[0]: Still creating... [00m10s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [00m20s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [00m20s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [00m20s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [00m20s elapsed]
+azurerm_linux_virtual_machine.data[0]: Still creating... [00m20s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [00m30s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [00m30s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [00m30s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [00m30s elapsed]
+azurerm_linux_virtual_machine.data[0]: Still creating... [00m30s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [00m40s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [00m40s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [00m40s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [00m40s elapsed]
+azurerm_linux_virtual_machine.data[0]: Still creating... [00m40s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [00m50s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [00m50s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [00m50s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [00m50s elapsed]
+azurerm_linux_virtual_machine.data[0]: Creation complete after 50s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Compute/virtualMachines/pad4-data]
+azurerm_linux_virtual_machine.edge[0]: Creating...
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [01m00s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [01m00s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [01m00s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [01m00s elapsed]
+azurerm_linux_virtual_machine.edge[0]: Still creating... [00m10s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [01m10s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [01m10s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [01m10s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [01m10s elapsed]
+azurerm_linux_virtual_machine.edge[0]: Still creating... [00m20s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [01m20s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [01m20s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [01m20s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [01m20s elapsed]
+azurerm_linux_virtual_machine.edge[0]: Still creating... [00m30s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [01m30s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [01m30s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [01m30s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [01m30s elapsed]
+azurerm_linux_virtual_machine.edge[0]: Still creating... [00m40s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [01m40s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [01m40s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [01m40s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [01m40s elapsed]
+azurerm_linux_virtual_machine.edge[0]: Creation complete after 49s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Compute/virtualMachines/pad4-edge]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [01m50s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [01m50s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [01m50s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [01m50s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [02m00s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [02m00s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [02m00s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [02m00s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [02m10s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [02m10s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [02m10s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [02m10s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [02m20s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [02m20s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Still creating... [02m20s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [02m20s elapsed]
+azurerm_linux_web_app.svc["proxy"]: Creation complete after 2m30s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Web/sites/pad4-proxy-df7339]
+azurerm_linux_web_app.svc["storage"]: Still creating... [02m30s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [02m30s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [02m30s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [02m40s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [02m40s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [02m40s elapsed]
+azurerm_linux_web_app.svc["storage"]: Still creating... [02m50s elapsed]
+azurerm_linux_web_app.svc["dw-b"]: Still creating... [02m50s elapsed]
+azurerm_linux_web_app.svc["dw-a"]: Still creating... [02m50s elapsed]
+azurerm_linux_web_app.svc["storage"]: Creation complete after 2m51s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Web/sites/pad4-storage-df7339]
+azurerm_linux_web_app.svc["dw-a"]: Creation complete after 2m51s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Web/sites/pad4-dw-a-df7339]
+azurerm_linux_web_app.svc["dw-b"]: Creation complete after 2m56s [id=/subscriptions/<subscription-id>/resourceGroups/pad4-rg/providers/Microsoft.Web/sites/pad4-dw-b-df7339]
+Releasing state lock. This may take a few moments...
+
+Apply complete! Resources: 21 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+app_service_apps = {
+  "dw-a" = "pad4-dw-a-df7339"
+  "dw-b" = "pad4-dw-b-df7339"
+  "proxy" = "pad4-proxy-df7339"
+  "storage" = "pad4-storage-df7339"
+}
+app_service_url = "https://pad4-proxy-df7339.azurewebsites.net"
+data_private_ip = "10.10.1.5"
+data_vm_name = "pad4-data"
+demo_commands = tomap({
+  "app_dw_public" = "curl -s -o /dev/null -w '%{http_code}' https://pad4-dw-a-df7339.azurewebsites.net/health   # 403: DW nu este public"
+  "app_logs_proxy" = "az webapp log tail -g pad4-rg -n pad4-proxy-df7339"
+  "app_start_dw_a" = "az webapp start -g pad4-rg -n pad4-dw-a-df7339"
+  "app_stop_dw_a" = "az webapp stop -g pad4-rg -n pad4-dw-a-df7339"
+  "vm_containers" = "az vm run-command invoke -g pad4-rg -n pad4-data --command-id RunShellScript --scripts 'docker ps'"
+  "vm_start_dw_a" = "az vm run-command invoke -g pad4-rg -n pad4-data --command-id RunShellScript --scripts 'cd /opt/lab4 && docker compose start backend-a'"
+  "vm_stop_dw_a" = "az vm run-command invoke -g pad4-rg -n pad4-data --command-id RunShellScript --scripts 'cd /opt/lab4 && docker compose stop backend-a'"
+})
+edge_public_ip = "4.223.66.83"
+edge_vm_name = "pad4-edge"
+gateway_fqdn = "pad4-df7339.swedencentral.cloudapp.azure.com"
+gateway_url = "https://pad4-df7339.swedencentral.cloudapp.azure.com"
+resource_group = "pad4-rg"
+ssh_data_via_edge = "SSH dezactivat"
+ssh_edge = "SSH dezactivat (allowed_ssh_cidr gol); folositi az vm run-command"
+tls_mode = "letsencrypt"
+
+# durata apply: 246 s
+Astept https://pad4-df7339.swedencentral.cloudapp.azure.com/health (cloud-init: 3-6 minute)...
+Gateway sus dupa ~10 s

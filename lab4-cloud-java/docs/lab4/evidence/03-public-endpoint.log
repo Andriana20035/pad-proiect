@@ -1,0 +1,147 @@
+# Adresa publica: https://pad4-df7339.swedencentral.cloudapp.azure.com
+# 2026-12-07T21:38:32Z  (233a57475d8d)
+
+$ curl -sS --max-time 10 -i https://pad4-df7339.swedencentral.cloudapp.azure.com/health
+HTTP/1.1 200 OK
+Server: nginx
+Date: Mon, 07 Dec 2026 21:38:33 GMT
+Content-Type: application/json
+Content-Length: 46
+Connection: keep-alive
+Cache-control: no-store
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+
+{"proxy":true,"backends":2,"version":"latest"}
+## API cu token (X-Backend alterneaza, X-Cache MISS apoi HIT)
+$ curl -sS --max-time 10 -D - -o NUL -H Authorization: Bearer <token> https://pad4-df7339.swedencentral.cloudapp.azure.com/api/orders/ORD-2001
+HTTP/1.1 200 OK
+Server: nginx
+Date: Mon, 07 Dec 2026 21:38:33 GMT
+Content-Type: application/json
+Content-Length: 39
+Connection: keep-alive
+X-cache: MISS
+X-smart-proxy: FORWARDED
+X-correlation-id: d3821b12b7a6372a7e97d1fac4dd583d
+X-backend: dw-a
+Cache-control: no-store
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+
+
+$ curl -sS --max-time 10 -D - -o NUL -H Authorization: Bearer <token> https://pad4-df7339.swedencentral.cloudapp.azure.com/api/orders/ORD-2001
+HTTP/1.1 200 OK
+Server: nginx
+Date: Mon, 07 Dec 2026 21:38:33 GMT
+Content-Type: application/json
+Content-Length: 39
+Connection: keep-alive
+X-cache: HIT
+X-smart-proxy: CACHE
+X-correlation-id: 2b210af024cf8983effc0abf52bfd794
+X-backend: dw-a
+Cache-control: no-store
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+
+
+$ curl -sS --max-time 10 -D - -o NUL -H Authorization: Bearer <token> https://pad4-df7339.swedencentral.cloudapp.azure.com/api/orders/ORD-2001
+HTTP/1.1 200 OK
+Server: nginx
+Date: Mon, 07 Dec 2026 21:38:34 GMT
+Content-Type: application/json
+Content-Length: 39
+Connection: keep-alive
+X-cache: HIT
+X-smart-proxy: CACHE
+X-correlation-id: f658c83a181ef14ce8d09b01adc73146
+X-backend: dw-a
+Cache-control: no-store
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+
+
+$ curl -sS --max-time 10 -D - -o NUL -H Authorization: Bearer <token> https://pad4-df7339.swedencentral.cloudapp.azure.com/api/orders/ORD-2001
+HTTP/1.1 200 OK
+Server: nginx
+Date: Mon, 07 Dec 2026 21:38:34 GMT
+Content-Type: application/json
+Content-Length: 39
+Connection: keep-alive
+X-cache: HIT
+X-smart-proxy: CACHE
+X-correlation-id: fa48c055c98c357ab5bf06f76ea8d4c6
+X-backend: dw-a
+Cache-control: no-store
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+
+
+## Fara token -> 401
+$ curl -sS --max-time 10 -i https://pad4-df7339.swedencentral.cloudapp.azure.com/api/orders
+HTTP/1.1 401 Unauthorized
+Server: nginx
+Date: Mon, 07 Dec 2026 21:38:34 GMT
+Content-Type: application/json
+Content-Length: 64
+Connection: keep-alive
+Www-authenticate: Bearer
+Cache-control: no-store
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+
+{"error":"unauthorized","detail":"missing or invalid API token"}
+## /metrics fara token -> 401 (topologia interna nu este publica)
+$ curl -sS --max-time 10 -i https://pad4-df7339.swedencentral.cloudapp.azure.com/metrics
+HTTP/1.1 401 Unauthorized
+Server: nginx
+Date: Mon, 07 Dec 2026 21:38:34 GMT
+Content-Type: application/json
+Content-Length: 64
+Connection: keep-alive
+Www-authenticate: Bearer
+Cache-control: no-store
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+
+{"error":"unauthorized","detail":"missing or invalid API token"}
+## /admin/ din Internet -> 403 (blocat de nginx)
+$ curl -sS --max-time 10 -i -X POST -H Authorization: Bearer <token> https://pad4-df7339.swedencentral.cloudapp.azure.com/admin/cache/invalidate
+HTTP/1.1 403 Forbidden
+Server: nginx
+Date: Mon, 07 Dec 2026 21:38:35 GMT
+Content-Type: text/html
+Content-Length: 146
+Connection: keep-alive
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+
+<html>
+<head><title>403 Forbidden</title></head>
+<body>
+<center><h1>403 Forbidden</h1></center>
+<hr><center>nginx</center>
+</body>
+</html>
+
+## HTTP -> 301 catre HTTPS
+$ curl -sS -I --max-time 10 http://pad4-df7339.swedencentral.cloudapp.azure.com/health
+HTTP/1.1 301 Moved Permanently
+Server: nginx
+Date: Mon, 07 Dec 2026 21:38:35 GMT
+Content-Type: text/html
+Content-Length: 162
+Connection: keep-alive
+Location: https://pad4-df7339.swedencentral.cloudapp.azure.com/health
+
+
+## Certificatul TLS
+subject=CN=pad4-df7339.swedencentral.cloudapp.azure.com
+issuer=C=US, O=Let's Encrypt, CN=YE1
+notBefore=Dec  7 20:28:40 2026 GMT
+notAfter=Mar  7 20:28:39 2027 GMT
+
+## Porturi: 22 pe data VM nu este accesibil din Internet (asteptat: timeout)
+$ timeout 5 bash -c echo > /dev/tcp/4.223.66.83/9011
+

@@ -1,0 +1,29 @@
+# terraform output (fara valori sensibile)
+# 2026-12-07T21:27:30Z  (233a57475d8d)
+
+app_service_apps = {
+  "dw-a" = "pad4-dw-a-df7339"
+  "dw-b" = "pad4-dw-b-df7339"
+  "proxy" = "pad4-proxy-df7339"
+  "storage" = "pad4-storage-df7339"
+}
+app_service_url = "https://pad4-proxy-df7339.azurewebsites.net"
+data_private_ip = "10.10.1.5"
+data_vm_name = "pad4-data"
+demo_commands = tomap({
+  "app_dw_public" = "curl -s -o /dev/null -w '%{http_code}' https://pad4-dw-a-df7339.azurewebsites.net/health   # 403: DW nu este public"
+  "app_logs_proxy" = "az webapp log tail -g pad4-rg -n pad4-proxy-df7339"
+  "app_start_dw_a" = "az webapp start -g pad4-rg -n pad4-dw-a-df7339"
+  "app_stop_dw_a" = "az webapp stop -g pad4-rg -n pad4-dw-a-df7339"
+  "vm_containers" = "az vm run-command invoke -g pad4-rg -n pad4-data --command-id RunShellScript --scripts 'docker ps'"
+  "vm_start_dw_a" = "az vm run-command invoke -g pad4-rg -n pad4-data --command-id RunShellScript --scripts 'cd /opt/lab4 && docker compose start backend-a'"
+  "vm_stop_dw_a" = "az vm run-command invoke -g pad4-rg -n pad4-data --command-id RunShellScript --scripts 'cd /opt/lab4 && docker compose stop backend-a'"
+})
+edge_public_ip = "4.223.66.83"
+edge_vm_name = "pad4-edge"
+gateway_fqdn = "pad4-df7339.swedencentral.cloudapp.azure.com"
+gateway_url = "https://pad4-df7339.swedencentral.cloudapp.azure.com"
+resource_group = "pad4-rg"
+ssh_data_via_edge = "SSH dezactivat"
+ssh_edge = "SSH dezactivat (allowed_ssh_cidr gol); folositi az vm run-command"
+tls_mode = "letsencrypt"

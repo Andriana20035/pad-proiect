@@ -18,4 +18,8 @@ terraform {
 provider "azurerm" {
   features {}
   subscription_id = var.subscription_id
+  # Nu inregistra automat zeci de servicii Azure (pe un abonament nou dureaza foarte mult).
+  # Cele folosite (Compute, Network, Storage, Web, ManagedIdentity) se inregistreaza o data:
+  #   az provider register -n Microsoft.Compute --wait  (vezi docs/DEPLOY_AZURE.md)
+  resource_provider_registrations = "none"
 }
