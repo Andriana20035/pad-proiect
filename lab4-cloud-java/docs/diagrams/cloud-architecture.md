@@ -12,9 +12,9 @@ flowchart LR
 
     subgraph azure[Azure - resource group pad-lab4-rg]
       subgraph vnet[VNet 10.10.0.0/16 - subnet app 10.10.1.0/24]
-        subgraph edge[VM edge 10.10.1.4 - IP public - NSG: 80 + 22]
-          nginx[nginx :80<br/>reverse proxy<br/>blochează /admin/]
-          proxy[Smart proxy :18080<br/>cache TTL, Round-Robin,<br/>retry, circuit breaker, token]
+        subgraph edge[VM edge 10.10.1.4 - IP public + DNS - NSG: 80, 443]
+          nginx[nginx :443 TLS<br/>:80 redirect + ACME<br/>blochează /admin/]
+          proxy[Smart proxy :18080<br/>cache TTL, Round-Robin,<br/>retry, circuit breaker,<br/>token pe /api, /admin, /metrics]
         end
         subgraph data[VM data 10.10.1.5 - fără intrare din Internet]
           dwa[DW A :9011]
@@ -24,9 +24,9 @@ flowchart LR
       end
     end
 
-    user -- HTTP :80 --> nginx
+    user -- HTTPS :443 --> nginx
     claude -- stdin/stdout --> mcp
-    mcp -- "HTTP + Bearer token" --> nginx
+    mcp -- "HTTPS + Bearer token" --> nginx
     nginx --> proxy
     proxy -- rețea privată --> dwa
     proxy -- rețea privată --> dwb
@@ -34,17 +34,45 @@ flowchart LR
     dwb --> storage
 ```
 
+## Același sistem pe Azure App Service (Web App for Containers)
+
+```mermaid
+flowchart LR
+    user([Client / MCP])
+    subgraph azure[Azure - resource group pad-lab4-rg]
+      subgraph plan[App Service Plan Linux B1 - aceeași imagine ghcr.io/.../lab4-app:sha]
+        proxy[pad-lab4-proxy-sufix<br/>public, HTTPS gestionat de Azure<br/>token, /admin 403]
+        dwa[pad-lab4-dw-a-sufix<br/>backend 9011 dw-a]
+        dwb[pad-lab4-dw-b-sufix<br/>backend 9012 dw-b]
+        st[(pad-lab4-storage-sufix<br/>/home persistent)]
+      end
+      subnet[Subnet appsvc-integration 10.10.2.0/24<br/>VNet integration + service endpoint Microsoft.Web]
+    end
+    user -- "HTTPS *.azurewebsites.net" --> proxy
+    proxy -- "HTTPS prin VNet" --> dwa
+    proxy -- "HTTPS prin VNet" --> dwb
+    dwa --> st
+    dwb --> st
+    plan -.- subnet
+    internet([Internet]) -. "403 (restricții de acces)" .-> dwa
+```
+
 ## CI/CD și infrastructură ca cod
 
 ```mermaid
 flowchart LR
-    dev([git push main]) --> ci[GitHub Actions<br/>mvn verify<br/>teste app + mcp-server]
-    ci -- teste OK --> img[docker build<br/>push ghcr.io/.../lab4-app:sha]
-    img --> cd[deploy prin SSH<br/>edge + data via jump host<br/>docker compose pull/up]
-    cd --> smoke[smoke test<br/>GET /health, GET /api/orders]
+    dev([git push main]) --> ci[GitHub Actions<br/>mvn verify + terraform validate]
+    ci -- teste OK --> img[docker build<br/>test în containere: healthy, UID 10001<br/>push ghcr.io/.../lab4-app:sha]
+    img --> login[azure/login OIDC<br/>mediu protejat azure]
+    login --> cd[deploy-vms: az vm run-command<br/>data, apoi edge, compose up --wait]
+    login --> cdapp[deploy-app-service:<br/>imaginea :sha pe storage, dw-a, dw-b, proxy]
+    cd --> smoke[smoke test HTTPS<br/>/health = SHA nou, 401 fără token,<br/>/metrics 401, /admin 403]
+    cdapp --> smoke2[smoke test HTTPS App Service<br/>+ DW/storage 403 din Internet]
 
-    tf[terraform apply] --> az[Azure: RG, VNet, NSG,<br/>IP public, 2 VM]
-    az --> ci2[cloud-init: Docker +<br/>docker-compose.yml + .env]
+    boot[bootstrap.sh<br/>o singură dată] --> state[(RG tfstate:<br/>Storage Account + identitate CI)]
+    tf[terraform apply] -- stare --> state
+    tf --> az[Azure: RG, VNet, NSG,<br/>IP public + DNS, 2 VM, App Service,<br/>roluri VM + Website Contributor pentru CI]
+    az --> ci2[cloud-init: Docker +<br/>compose + .env + Let's Encrypt]
 ```
 
 ## Fluxul unui apel MCP

@@ -1,20 +1,31 @@
-# Workflow pentru Lab 4 (folderul lab4-cloud-java din acest repozitoriu).
-# CI: build + teste la fiecare push / pull request.
-# CD: doar pe branch-ul main si doar daca testele au trecut -> imagine Docker in GHCR -> deploy pe VM-urile Azure.
+# Lab 4 CI/CD (proiectul este in folderul lab4-cloud-java al acestui repozitoriu)
+#   CI  : build + teste (app + mcp-server) + validare Terraform, la fiecare push / pull request.
+#   CD  : doar pe main si doar daca testele au trecut -> imagine Docker testata in container -> GHCR ->
+#         deploy pe VM-urile Azure SI/SAU pe Azure App Service, apoi smoke test la adresa publica.
+# Deploy-ul NU foloseste SSH: GitHub se autentifica in Azure prin OIDC (fara secrete de lunga durata);
+# pe VM-uri ruleaza scriptul prin "az vm run-command", pe App Service schimba imaginea aplicatiilor.
 name: Lab4 CI-CD
 
 on:
   push:
-    branches: [main, "feature/lab4-**"]
+    branches: [main]
     paths: ["lab4-cloud-java/**", ".github/workflows/lab4-ci-cd.yml"]
   pull_request:
     branches: [main]
     paths: ["lab4-cloud-java/**", ".github/workflows/lab4-ci-cd.yml"]
   workflow_dispatch:
+    inputs:
+      fail_tests:
+        description: "Demonstratie CI rosu: forteaza esecul unui test (imaginea si deploy-ul nu ruleaza)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  packages: write
+
+concurrency:
+  group: lab4-${{ github.ref }}
+  cancel-in-progress: false
 
 # Toate comenzile "run" ruleaza in folderul proiectului Lab 4.
 defaults:
@@ -33,6 +44,8 @@ jobs:
           cache: maven
           cache-dependency-path: lab4-cloud-java/**/pom.xml
       - name: Build + unit/integration tests (app + mcp-server)
+        env:
+          LAB4_FORCE_FAIL: ${{ inputs.fail_tests && 'true' || 'false' }}
         run: mvn -B verify
       - name: Pastreaza jar-urile
         uses: actions/upload-artifact@v4
@@ -42,86 +55,182 @@ jobs:
             lab4-cloud-java/app/target/lab4-app.jar
             lab4-cloud-java/mcp-server/target/lab4-mcp-server.jar
 
+  terraform-validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab4-cloud-java/infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Lock file-ul providerilor este comis
+        run: test -f .terraform.lock.hcl || { echo "::error::infra/terraform/.terraform.lock.hcl lipseste"; exit 1; }
+      - run: terraform fmt -check -recursive -diff
+      # -backend=false: fara acces la starea din Azure; -lockfile=readonly: exact versiunile comise.
+      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform validate
+      - name: Fisierele citite de Terraform exista in repozitoriu
+        run: |
+          for f in ../../deploy/data/docker-compose.yml ../../deploy/edge/docker-compose.yml \
+                   ../../deploy/edge/nginx.conf ../../deploy/edge/tls.sh; do
+            git ls-files --error-unmatch "$f" > /dev/null || { echo "::error::$f nu este in Git"; exit 1; }
+          done
+
   docker-image:
-    needs: build-and-test
+    needs: [build-and-test, terraform-validate]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     outputs:
       image: ${{ steps.names.outputs.image }}
+      version: ${{ steps.names.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - id: names
         run: |
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          echo "image=ghcr.io/${owner}/lab4-app:${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
-          echo "latest=ghcr.io/${owner}/lab4-app:latest" >> "$GITHUB_OUTPUT"
+          {
+            echo "version=${GITHUB_SHA::12}"
+            echo "image=ghcr.io/${owner}/lab4-app:${GITHUB_SHA::12}"
+            echo "latest=ghcr.io/${owner}/lab4-app:latest"
+          } >> "$GITHUB_OUTPUT"
+      - name: Build image (local, inca nepublicata)
+        run: docker build --pull -t "${{ steps.names.outputs.image }}" .
+      - name: Container smoke test (4 roluri, healthy, non-root, token, /metrics, /admin)
+        run: bash scripts/ci/container-smoke-test.sh "${{ steps.names.outputs.image }}" "${{ steps.names.outputs.version }}"
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
-        with:
-          context: lab4-cloud-java
-          push: true
-          tags: |
-            ${{ steps.names.outputs.image }}
-            ${{ steps.names.outputs.latest }}
+      - name: Push (tag SHA imuabil + latest)
+        run: |
+          docker tag "${{ steps.names.outputs.image }}" "${{ steps.names.outputs.latest }}"
+          docker push "${{ steps.names.outputs.image }}"
+          docker push "${{ steps.names.outputs.latest }}"
 
-  deploy:
+  # ---------------- CD pe VM-uri (sarcina de baza) ----------------
+  deploy-vms:
     needs: docker-image
+    # DEPLOY_VMS=true se seteaza dupa "terraform apply" (scripts/azure/gh-config.sh).
+    # Pana atunci job-ul apare "skipped" (gri), NU reusit. Odata activat, orice configuratie
+    # lipsa face job-ul ROSU: o rulare verde inseamna deploy verificat la adresa publica.
+    if: vars.DEPLOY_VMS == 'true'
     runs-on: ubuntu-latest
-    # Deploy-ul ruleaza doar dupa ce ai creat VM-urile (terraform apply) si ai adaugat secretele in GitHub.
+    # Mediu protejat: Settings -> Environments -> azure (aprobari, doar branch-ul main).
+    # Federated credential-ul Azure accepta DOAR acest mediu.
+    environment:
+      name: azure
+      url: ${{ vars.LAB4_GATEWAY_URL }}
+    permissions:
+      contents: read
+      id-token: write
     env:
-      EDGE_HOST: ${{ secrets.AZURE_EDGE_HOST }}
-      VM_USER: ${{ secrets.AZURE_VM_USER }}
-      DATA_HOST: "10.10.1.5"
       IMAGE: ${{ needs.docker-image.outputs.image }}
+      VERSION: ${{ needs.docker-image.outputs.version }}
+      AZURE_RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      EDGE_VM: ${{ vars.AZURE_EDGE_VM }}
+      DATA_VM: ${{ vars.AZURE_DATA_VM }}
+      GATEWAY_URL: ${{ vars.LAB4_GATEWAY_URL }}
+      CURL_INSECURE: ${{ vars.LAB4_CURL_INSECURE }}
     steps:
       - uses: actions/checkout@v4
-      - name: Verifica secretele
-        id: check
+      - name: Verifica configuratia (esec explicit daca lipseste ceva)
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          HAS_TOKEN: ${{ secrets.LAB4_API_TOKEN != '' }}
         run: |
-          if [ -z "$EDGE_HOST" ] || [ -z "$VM_USER" ]; then
-            echo "Secretele AZURE_EDGE_HOST / AZURE_VM_USER lipsesc: deploy sarit."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Configureaza SSH
-        if: steps.check.outputs.ready == 'true'
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.AZURE_SSH_PRIVATE_KEY }}" > ~/.ssh/id_lab4
-          chmod 600 ~/.ssh/id_lab4
-          cat > ~/.ssh/config <<EOF
-          Host edge
-            HostName ${EDGE_HOST}
-            User ${VM_USER}
-            IdentityFile ~/.ssh/id_lab4
-            StrictHostKeyChecking accept-new
-          Host data
-            HostName ${DATA_HOST}
-            User ${VM_USER}
-            IdentityFile ~/.ssh/id_lab4
-            ProxyJump edge
-            StrictHostKeyChecking accept-new
-          EOF
-      - name: Deploy pe VM-ul data (storage + DW A + DW B)
-        if: steps.check.outputs.ready == 'true'
-        run: |
-          scp deploy/data/docker-compose.yml data:/opt/lab4/docker-compose.yml
-          ssh data "cd /opt/lab4 && sed -i 's#^IMAGE=.*#IMAGE=${IMAGE}#' .env && docker compose pull && docker compose up -d --remove-orphans"
-      - name: Deploy pe VM-ul edge (smart proxy + nginx)
-        if: steps.check.outputs.ready == 'true'
-        run: |
-          scp deploy/edge/docker-compose.yml deploy/edge/nginx.conf edge:/opt/lab4/
-          ssh edge "cd /opt/lab4 && sed -i 's#^IMAGE=.*#IMAGE=${IMAGE}#' .env && docker compose pull && docker compose up -d --remove-orphans"
-      - name: Smoke test public
-        if: steps.check.outputs.ready == 'true'
-        run: |
-          for i in $(seq 1 20); do
-            if curl -fsS "http://${EDGE_HOST}/health"; then echo; break; fi
-            sleep 3
+          missing=()
+          for v in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RG EDGE_VM DATA_VM GATEWAY_URL IMAGE VERSION; do
+            [ -n "${!v}" ] || missing+=("$v")
           done
-          curl -fsS -H "Authorization: Bearer ${{ secrets.LAB4_API_TOKEN }}" "http://${EDGE_HOST}/api/orders"
+          [ "$HAS_TOKEN" = "true" ] || missing+=("secret LAB4_API_TOKEN")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error title=Deploy VM neconfigurat::Lipsesc: ${missing[*]}. Vezi lab4-cloud-java/docs/DEPLOY_AZURE.md, pasul 4."
+            exit 1
+          fi
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy pe VM-ul data (storage + DW A + DW B)
+        run: bash scripts/ci/run-on-vm.sh "$AZURE_RG" "$DATA_VM" data "$IMAGE" "$VERSION"
+      - name: Deploy pe VM-ul edge (smart proxy + nginx HTTPS)
+        run: bash scripts/ci/run-on-vm.sh "$AZURE_RG" "$EDGE_VM" edge "$IMAGE" "$VERSION"
+      - name: Smoke test public (versiunea noua raspunde prin HTTPS)
+        env:
+          LAB4_API_TOKEN: ${{ secrets.LAB4_API_TOKEN }}
+        run: bash scripts/ci/smoke-test.sh "$GATEWAY_URL" "$VERSION"
+      - name: Rezumat
+        run: |
+          echo "### VM-uri - versiunea \`$VERSION\` live la $GATEWAY_URL" >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------------- CD pe Azure App Service ----------------
+  deploy-app-service:
+    needs: docker-image
+    # Activat de DEPLOY_APP_SERVICE=true (gh-config.sh, cand enable_app_service = true).
+    if: vars.DEPLOY_APP_SERVICE == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: azure
+      url: ${{ vars.LAB4_APP_SERVICE_URL }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      IMAGE: ${{ needs.docker-image.outputs.image }}
+      VERSION: ${{ needs.docker-image.outputs.version }}
+      AZURE_RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_WEBAPPS: ${{ vars.AZURE_WEBAPPS }}
+      APP_URL: ${{ vars.LAB4_APP_SERVICE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica configuratia (esec explicit daca lipseste ceva)
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          HAS_TOKEN: ${{ secrets.LAB4_API_TOKEN != '' }}
+        run: |
+          missing=()
+          for v in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RG AZURE_WEBAPPS APP_URL IMAGE VERSION; do
+            [ -n "${!v}" ] || missing+=("$v")
+          done
+          [ "$HAS_TOKEN" = "true" ] || missing+=("secret LAB4_API_TOKEN")
+          if [ -n "$AZURE_WEBAPPS" ] && ! jq -e 'has("proxy") and has("dw-a") and has("dw-b") and has("storage")' <<<"$AZURE_WEBAPPS" >/dev/null 2>&1; then
+            missing+=("AZURE_WEBAPPS valid (terraform output -json app_service_apps)")
+          fi
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error title=Deploy App Service neconfigurat::Lipsesc: ${missing[*]}. Vezi lab4-cloud-java/docs/DEPLOY_AZURE.md, pasul 4."
+            exit 1
+          fi
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Imaginea noua pe cele 4 aplicatii (storage, dw-a, dw-b, proxy)
+        run: bash scripts/ci/deploy-appservice.sh "$AZURE_RG" "$AZURE_WEBAPPS" "$IMAGE" "$VERSION"
+      - name: Smoke test public pe App Service (asteapta pornirea containerelor)
+        env:
+          LAB4_API_TOKEN: ${{ secrets.LAB4_API_TOKEN }}
+          SMOKE_ATTEMPTS: "100"
+        run: bash scripts/ci/smoke-test.sh "$APP_URL" "$VERSION"
+      - name: DW si storage NU sunt accesibile din Internet (restrictii de acces)
+        run: |
+          for role in dw-a dw-b storage; do
+            host="$(jq -r --arg r "$role" '.[$r]' <<<"$AZURE_WEBAPPS").azurewebsites.net"
+            code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://$host/health")"
+            echo "$role ($host): HTTP $code"
+            [ "$code" = 403 ] || { echo "::error::$role raspunde din Internet (HTTP $code), asteptat 403"; exit 1; }
+          done
+      - name: Rezumat
+        run: |
+          echo "### App Service - versiunea \`$VERSION\` live la $APP_URL" >> "$GITHUB_STEP_SUMMARY"

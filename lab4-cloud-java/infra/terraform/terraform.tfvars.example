@@ -1,7 +1,22 @@
 # Copiaza in terraform.tfvars (fisierul este in .gitignore) si completeaza.
 subscription_id     = "00000000-0000-0000-0000-000000000000"
 location            = "westeurope"
-allowed_ssh_cidr    = "89.28.10.20/32"   # IP-ul tau: curl ifconfig.me
 ssh_public_key_path = "~/.ssh/id_ed25519.pub"
 image               = "ghcr.io/numele-tau-github/lab4-app:latest"
-api_token           = "schimba-acest-token"
+api_token           = "schimba-acest-token"   # openssl rand -hex 24
+
+# SSH de administrare doar din IP-ul tau (curl ifconfig.me). Lasa "" ca sa inchizi SSH complet.
+allowed_ssh_cidr = "89.28.10.20/32"
+
+# HTTPS: certificat Let's Encrypt pentru <dns_label>.<regiune>.cloudapp.azure.com.
+# Pentru multe cicluri destroy/apply foloseste "letsencrypt-staging" (limita reala: 5 certificate/saptamana).
+tls_mode          = "letsencrypt"
+letsencrypt_email = ""
+
+# Din iesirea scripts/azure/bootstrap.sh (identitatea GitHub Actions pentru CD).
+deploy_principal_id = ""
+
+# Unde ruleaza sistemul (se pot activa ambele):
+enable_vms         = true  # sarcina de baza: 2 VM-uri B1s
+enable_app_service = true  # Azure App Service: 4 Web App for Containers pe un plan Linux B1
+app_service_sku    = "B1"

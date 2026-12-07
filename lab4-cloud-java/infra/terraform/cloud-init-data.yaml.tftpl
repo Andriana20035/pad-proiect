@@ -12,8 +12,11 @@ write_files:
     permissions: "0600"
     content: |
       IMAGE=${image}
+      LAB4_VERSION=${image_tag}
 runcmd:
+  # B1s are 1 GiB RAM: 1 GiB swap ca JVM-urile + nginx sa nu ajunga la OOM killer.
+  - bash -c 'if [ ! -f /swapfile ]; then fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo "/swapfile none swap sw 0 0" >> /etc/fstab; fi'
   - systemctl enable --now docker
   - usermod -aG docker ${admin_username}
   - chown -R ${admin_username}:${admin_username} /opt/lab4
-  - bash -c 'cd /opt/lab4 && for i in 1 2 3 4 5 6; do docker compose up -d && break; sleep 20; done'
+  - bash -c 'cd /opt/lab4 && for i in 1 2 3 4 5 6; do docker compose up -d --wait --wait-timeout 180 && break; sleep 20; done'

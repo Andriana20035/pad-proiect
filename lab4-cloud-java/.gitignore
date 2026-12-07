@@ -3,16 +3,22 @@ target/
 *.pyc
 *.class
 *.log
-data/
+# Doar folderul de date local din radacina (creat de rularea fara Docker).
+# NU "data/", care ar ignora si deploy/data/docker-compose.yml.
+/data/
 .env
 .vscode/
 .DS_Store
 # IntelliJ: pastram doar configuratiile de rulare din .run/
 .idea/
 *.iml
-# Terraform: starea si variabilele cu secrete nu ajung in Git
+# Terraform: starea si variabilele cu secrete nu ajung in Git.
+# .terraform.lock.hcl SE COMITE (fixeaza versiunile providerilor).
 infra/terraform/.terraform/
 infra/terraform/*.tfstate
 infra/terraform/*.tfstate.*
 infra/terraform/terraform.tfvars
-infra/terraform/.terraform.lock.hcl
+infra/terraform/backend.hcl
+infra/terraform/tfplan
+# Jurnalele de dovezi Lab 4 SE COMIT, chiar daca au extensia .log
+!docs/lab4/evidence/*.log

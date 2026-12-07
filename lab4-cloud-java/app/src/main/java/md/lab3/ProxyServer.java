@@ -68,6 +68,9 @@ final class ProxyServer implements AutoCloseable {
 
     // Lab 4: token cerut de gateway cand ruleaza public in cloud (null = fara autentificare).
     private final String apiToken;
+    // Lab 4: versiunea desfasurata (tag-ul imaginii), afisata de /health.
+    private final String version = System.getenv().getOrDefault("LAB4_VERSION", "dev");
+    private final boolean blockAdmin = "true".equalsIgnoreCase(System.getenv("LAB4_BLOCK_ADMIN"));
 
     ProxyServer(int port, List<String> addresses, int ttlMs, int staleMs, int maxConcurrent,
                 int requestTimeoutMs, int breakerThreshold, int breakerOpenMs) throws IOException {
@@ -111,6 +114,25 @@ final class ProxyServer implements AutoCloseable {
     }
     private void handle(HttpExchange ex) throws IOException {
         String path = ex.getRequestURI().getPath();
+        if (path.equals("/health")) {
+            // Raspuns minimal (fara adrese interne). "version" = tag-ul imaginii desfasurate,
+            // folosit de CD ca dovada ca push-ul a ajuns in productie.
+            HttpUtil.send(ex,200,"{\"proxy\":true,\"backends\":"+backends.size()
+                    +",\"version\":\""+HttpUtil.jsonEscape(version)+"\"}","application/json");
+            return;
+        }
+        // Lab 4: /api/*, /admin/* si /metrics cer token daca LAB4_API_TOKEN este setat.
+        // /metrics dezvaluie topologia interna (URL-urile DW, clientii activi), deci nu e public.
+        // Pe Azure App Service nu exista nginx in fata: LAB4_BLOCK_ADMIN=true inchide /admin/* (403) ca nginx-ul de pe VM.
+        if (blockAdmin && path.startsWith("/admin/")) {
+            HttpUtil.send(ex,403,HttpUtil.error("forbidden","admin endpoints are not exposed publicly"),"application/json");
+            return;
+        }
+        if ((path.startsWith("/api/") || path.startsWith("/admin/") || path.equals("/metrics")) && !authorized(ex)) {
+            ex.getResponseHeaders().set("WWW-Authenticate", "Bearer");
+            HttpUtil.send(ex,401,HttpUtil.error("unauthorized","missing or invalid API token"),"application/json");
+            return;
+        }
         if (path.equals("/metrics")) {
             StringBuilder nodes = new StringBuilder("[");
             for (int i = 0; i < backends.size(); i++) {
@@ -145,16 +167,6 @@ final class ProxyServer implements AutoCloseable {
                 + "}";
 
             HttpUtil.send(ex,200,snapshot,"application/json");
-            return;
-        }
-        if (path.equals("/health")) {
-            HttpUtil.send(ex,200,"{\"proxy\":true,\"backends\":"+backends.size()+"}","application/json");
-            return;
-        }
-        // Lab 4: /api/* si /admin/* cer token daca LAB4_API_TOKEN este setat.
-        if ((path.startsWith("/api/") || path.startsWith("/admin/")) && !authorized(ex)) {
-            ex.getResponseHeaders().set("WWW-Authenticate", "Bearer");
-            HttpUtil.send(ex,401,HttpUtil.error("unauthorized","missing or invalid API token"),"application/json");
             return;
         }
         if (path.equals("/admin/cache/invalidate") && ex.getRequestMethod().equals("POST")) {

@@ -1,9 +1,10 @@
 #cloud-config
-# Configurarea automata a VM-ului "edge": Docker + smart proxy + nginx (reverse proxy).
+# Configurarea automata a VM-ului "edge": Docker + smart proxy + nginx (HTTPS, Let's Encrypt).
 package_update: true
 packages:
   - docker.io
   - docker-compose-v2
+  - openssl
 write_files:
   - path: /opt/lab4/docker-compose.yml
     encoding: b64
@@ -11,14 +12,30 @@ write_files:
   - path: /opt/lab4/nginx.conf
     encoding: b64
     content: ${nginx_b64}
+  - path: /opt/lab4/tls.sh
+    encoding: b64
+    permissions: "0755"
+    content: ${tls_sh_b64}
   - path: /opt/lab4/.env
     permissions: "0600"
     content: |
       IMAGE=${image}
+      LAB4_VERSION=${image_tag}
       DATA_HOST=${data_host}
       LAB4_API_TOKEN=${api_token}
+      TLS_DOMAIN=${tls_domain}
+      TLS_MODE=${tls_mode}
+      TLS_EMAIL=${tls_email}
+  # Reinnoirea certificatului (certbot reinnoieste doar cand mai sunt < 30 de zile).
+  - path: /etc/cron.d/lab4-tls
+    permissions: "0644"
+    content: |
+      17 3,15 * * * root /opt/lab4/tls.sh renew >> /var/log/lab4-tls.log 2>&1
 runcmd:
+  # B1s are 1 GiB RAM: 1 GiB swap ca JVM-urile + nginx sa nu ajunga la OOM killer.
+  - bash -c 'if [ ! -f /swapfile ]; then fallocate -l 1G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo "/swapfile none swap sw 0 0" >> /etc/fstab; fi'
   - systemctl enable --now docker
   - usermod -aG docker ${admin_username}
-  - chown -R ${admin_username}:${admin_username} /opt/lab4
-  - bash -c 'cd /opt/lab4 && for i in 1 2 3 4 5 6; do docker compose up -d && break; sleep 20; done'
+  - /opt/lab4/tls.sh selfsigned
+  - bash -c 'cd /opt/lab4 && for i in 1 2 3 4 5 6; do docker compose up -d --wait --wait-timeout 180 && break; sleep 20; done'
+  - /opt/lab4/tls.sh issue

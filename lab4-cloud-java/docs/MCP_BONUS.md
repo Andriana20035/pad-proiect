@@ -24,7 +24,7 @@ SDK: [MCP Java SDK](https://github.com/modelcontextprotocol/java-sdk) oficial, `
 | `get_order(order_id)` | `GET /api/orders/{id}` | O comandă cu statusul ei |
 | `update_order_status(order_id, status)` | `PUT /api/orders/{id}?status=X` | **Modifică date** – descrierea îi spune modelului să-l apeleze doar la cerere explicită |
 | `get_warehouse_stats()` | `GET /api/stats` | Număr comenzi, versiunea modelului, nodul care a răspuns |
-| `get_gateway_metrics()` | `GET /metrics` | Cache HIT/MISS, circuit breaker, latențe p50/p95/p99 |
+| `get_gateway_metrics()` | `GET /metrics` | Cache HIT/MISS, circuit breaker, latențe p50/p95/p99 (cere token când gateway-ul are token) |
 
 Modelul nu vede codul: vede doar **numele**, **descrierea** și **schema de intrare** (`inputSchema`), plus adnotările `readOnlyHint` / `destructiveHint`.
 
@@ -87,15 +87,15 @@ Rezultatul arată așa (lipește-l în `%APPDATA%\Claude\claude_desktop_config.j
 Serverul rămâne pe calculatorul tău; se schimbă doar variabilele:
 
 ```json
-"env": { "GATEWAY_URL": "http://<edge_ip>", "API_TOKEN": "<api_token>" }
+"env": { "GATEWAY_URL": "https://<gateway_fqdn>", "API_TOKEN": "<api_token>" }
 ```
 
-Testează mai întâi cu curl: `curl -H "Authorization: Bearer <token>" http://<edge_ip>/api/orders`.
+Testează mai întâi cu curl: `curl -H "Authorization: Bearer <token>" https://<gateway_fqdn>/api/orders`. (`gateway_fqdn` = `terraform output -raw gateway_fqdn`; serverul MCP cere un certificat valid, deci `tls_mode = "letsencrypt"`.)
 
 | Ce vezi | Cauza probabilă | Ce faci |
 |---|---|---|
 | „Gateway-ul a răspuns 401” | `API_TOKEN` lipsă sau greșit | Pune același token ca `LAB4_API_TOKEN` din gateway |
-| „nu poate fi contactat” | Gateway oprit / VM oprită / NSG | `curl http://<edge_ip>/health`, verifică VM-ul în portal |
+| „nu poate fi contactat” | Gateway oprit / VM oprită / NSG | `curl https://<gateway_fqdn>/health`, verifică VM-ul în portal |
 | Primul apel lent | containerele abia pornesc | repetă; timeout-ul e 30 s |
 
 CORS nu contează aici: serverul MCP nu e un browser.
