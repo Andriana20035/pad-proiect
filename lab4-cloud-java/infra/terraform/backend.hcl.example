@@ -1,0 +1,7 @@
+# Generat automat de scripts/azure/bootstrap.sh in backend.hcl (ignorat de Git).
+# Folosire: terraform init -backend-config=backend.hcl
+resource_group_name  = "pad-lab4-tfstate-rg"
+storage_account_name = "padlab4tfstate1a2b3c"
+container_name       = "tfstate"
+key                  = "lab4.tfstate"
+use_azuread_auth     = true

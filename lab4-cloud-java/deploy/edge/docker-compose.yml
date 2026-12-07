@@ -1,7 +1,18 @@
-# VM "edge" (IP public): nginx :80 -> smart proxy :18080 -> DW A/B pe VM-ul "data" (retea privata).
-# Variabilele vin din /opt/lab4/.env: IMAGE, DATA_HOST, LAB4_API_TOKEN.
+# VM "edge" (IP public): nginx :80/:443 -> smart proxy :18080 -> DW A/B pe VM-ul "data" (retea privata).
+# Variabilele vin din /opt/lab4/.env: IMAGE, LAB4_VERSION, DATA_HOST, LAB4_API_TOKEN, TLS_*.
+x-hardened: &hardened
+  # Containerele Java: radacina read-only, fara capabilitati Linux, fara escaladare de privilegii.
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
 services:
   proxy:
+    <<: *hardened
     image: ${IMAGE}
     command: ["proxy"]
     restart: unless-stopped
@@ -10,10 +21,23 @@ services:
       LAB3_PROXY_PORT: "18080"
       LAB3_BACKENDS: "http://${DATA_HOST}:9011,http://${DATA_HOST}:9012"
       LAB4_API_TOKEN: "${LAB4_API_TOKEN:-}"
+      LAB4_VERSION: "${LAB4_VERSION:-unknown}"
+      HEALTH_PORT: "18080"
   nginx:
     image: nginx:1.27-alpine
+    security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
-    ports: ["80:80"]
+    ports: ["80:80", "443:443"]
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    depends_on: [proxy]
+      - ./tls:/etc/nginx/tls:ro
+      - ./certbot-www:/var/www/certbot:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null --no-check-certificate https://127.0.0.1/health || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      proxy:
+        condition: service_healthy

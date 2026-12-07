@@ -1,0 +1,52 @@
+# VM "data" (fara acces din Internet): storage :9020 + DW A :9011 + DW B :9012.
+# Porturile 9011/9012 sunt permise doar din VM-ul edge (NSG), storage ramane intern Docker.
+# Variabilele vin din /opt/lab4/.env: IMAGE, LAB4_VERSION.
+x-hardened: &hardened
+  # Containerele Java: radacina read-only, fara capabilitati Linux, fara escaladare de privilegii.
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  storage:
+    <<: *hardened
+    image: ${IMAGE}
+    command: ["storage", "9020"]
+    restart: unless-stopped
+    environment:
+      LAB3_BIND_HOST: "0.0.0.0"
+      LAB3_DATA_FILE: "/app/data/warehouse.properties"
+      HEALTH_PORT: "9020"
+    volumes: ["warehouse-data:/app/data"]
+  backend-a:
+    <<: *hardened
+    image: ${IMAGE}
+    command: ["backend", "9011", "dw-a"]
+    restart: unless-stopped
+    environment:
+      LAB3_BIND_HOST: "0.0.0.0"
+      LAB3_STORAGE_URL: "http://storage:9020"
+      HEALTH_PORT: "9011"
+    ports: ["9011:9011"]
+    depends_on:
+      storage:
+        condition: service_healthy
+  backend-b:
+    <<: *hardened
+    image: ${IMAGE}
+    command: ["backend", "9012", "dw-b"]
+    restart: unless-stopped
+    environment:
+      LAB3_BIND_HOST: "0.0.0.0"
+      LAB3_STORAGE_URL: "http://storage:9020"
+      HEALTH_PORT: "9012"
+    ports: ["9012:9012"]
+    depends_on:
+      storage:
+        condition: service_healthy
+volumes:
+  warehouse-data:

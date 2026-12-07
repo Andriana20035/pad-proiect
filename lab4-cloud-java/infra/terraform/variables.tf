@@ -33,13 +33,24 @@ variable "ssh_public_key_path" {
 }
 
 variable "allowed_ssh_cidr" {
-  description = "Adresa ta IP publica in format CIDR, de ex. 89.28.10.20/32. Doar ea poate face SSH pe VM-ul edge."
+  description = "IP-ul tau public in format CIDR (ex. 89.28.10.20/32): doar el poate face SSH pe edge. Gol = SSH inchis complet."
   type        = string
+  default     = ""
+
+  validation {
+    condition     = var.allowed_ssh_cidr == "" || (can(cidrhost(var.allowed_ssh_cidr, 0)) && !contains(["0.0.0.0/0", "*"], var.allowed_ssh_cidr))
+    error_message = "allowed_ssh_cidr trebuie sa fie un CIDR concret (ex. 89.28.10.20/32) sau gol; 0.0.0.0/0 nu este permis."
+  }
 }
 
 variable "image" {
   description = "Imaginea Docker publicata de CI, de ex. ghcr.io/numele-tau/lab4-app:latest"
   type        = string
+
+  validation {
+    condition     = startswith(var.image, "ghcr.io/") && var.image == lower(var.image)
+    error_message = "image trebuie sa fie in GHCR, cu litere mici: ghcr.io/<utilizator>/lab4-app:<tag>."
+  }
 }
 
 variable "api_token" {
@@ -49,8 +60,54 @@ variable "api_token" {
   sensitive   = true
 }
 
-variable "allow_ssh_from_github_actions" {
-  description = "Permite SSH (doar cu cheie) din orice IP, necesar pentru job-ul de deploy din GitHub Actions."
+variable "dns_label" {
+  description = "Eticheta DNS a IP-ului public (<eticheta>.<regiune>.cloudapp.azure.com). Gol = generata din prefix + abonament."
+  type        = string
+  default     = ""
+}
+
+variable "tls_mode" {
+  description = "letsencrypt (certificat real), letsencrypt-staging (teste, fara limite de rata) sau selfsigned."
+  type        = string
+  default     = "letsencrypt"
+
+  validation {
+    condition     = contains(["letsencrypt", "letsencrypt-staging", "selfsigned"], var.tls_mode)
+    error_message = "tls_mode: letsencrypt | letsencrypt-staging | selfsigned."
+  }
+}
+
+variable "letsencrypt_email" {
+  description = "Email pentru notificarile Let's Encrypt (optional)."
+  type        = string
+  default     = ""
+}
+
+variable "deploy_principal_id" {
+  description = "principalId al identitatii GitHub Actions creata de scripts/azure/bootstrap.sh. Gol = fara CD."
+  type        = string
+  default     = ""
+}
+
+variable "enable_vms" {
+  description = "Sarcina de baza (optiunea 2): sistemul pe 2 VM-uri (edge + data)."
   type        = bool
   default     = true
+}
+
+variable "enable_app_service" {
+  description = "Sistemul si pe Azure App Service (4 Web App for Containers pe un plan Linux)."
+  type        = bool
+  default     = true
+}
+
+variable "app_service_sku" {
+  description = "SKU-ul planului App Service. B1 este cel mai mic care permite VNet integration si Always On."
+  type        = string
+  default     = "B1"
+
+  validation {
+    condition     = !contains(["F1", "D1", "FREE", "SHARED"], upper(var.app_service_sku))
+    error_message = "F1/D1 nu suporta VNet integration (necesara ca DW si storage sa nu fie publice). Folositi B1 sau mai mare."
+  }
 }

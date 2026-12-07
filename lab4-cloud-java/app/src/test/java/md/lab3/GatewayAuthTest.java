@@ -10,7 +10,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 
-/** Lab 4: gateway-ul public din cloud cere token pentru /api/*, dar /health ramane liber. */
+/** Lab 4: gateway-ul public din cloud cere token pentru /api/*, /admin/* si /metrics; /health ramane liber. */
 class GatewayAuthTest {
     private static int freePort() throws Exception {
         try (ServerSocket socket = new ServerSocket(0)) { return socket.getLocalPort(); }
@@ -26,8 +26,15 @@ class GatewayAuthTest {
             HttpClient http = HttpClient.newHttpClient();
             String base = "http://127.0.0.1:" + p;
 
-            assertEquals(200, get(http, base + "/health", null).statusCode());
+            HttpResponse<String> health = get(http, base + "/health", null);
+            assertEquals(200, health.statusCode());
+            assertTrue(health.body().contains("\"version\""), health.body());
+            assertFalse(health.body().contains("127.0.0.1"), "/health nu dezvaluie adrese interne");
             assertEquals(401, get(http, base + "/api/orders", null).statusCode());
+            // /metrics contine URL-urile DW si clientii activi: cere token
+            assertEquals(401, get(http, base + "/metrics", null).statusCode());
+            assertEquals(401, get(http, base + "/metrics", "Bearer wrong").statusCode());
+            assertEquals(200, get(http, base + "/metrics", "Bearer secret-token").statusCode());
             assertEquals(401, get(http, base + "/api/orders", "Bearer wrong").statusCode());
 
             HttpResponse<String> ok = get(http, base + "/api/orders/ORD-2001", "Bearer secret-token");
@@ -49,6 +56,7 @@ class GatewayAuthTest {
             dw.start(); proxy.start();
             HttpClient http = HttpClient.newHttpClient();
             assertEquals(200, get(http, "http://127.0.0.1:" + p + "/api/orders", null).statusCode());
+            assertEquals(200, get(http, "http://127.0.0.1:" + p + "/metrics", null).statusCode());
         }
     }
 
