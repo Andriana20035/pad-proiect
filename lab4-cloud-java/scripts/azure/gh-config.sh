@@ -5,6 +5,8 @@
 #
 # Folosire:  ./scripts/azure/gh-config.sh <owner/repo>
 set -euo pipefail
+# Git Bash pe Windows: nu transforma "/subscriptions/..." in cai de fisier.
+export MSYS_NO_PATHCONV=1
 
 REPO="${1:?Folosire: $0 <owner/repo>}"
 PREFIX="${PREFIX:-pad-lab4}"

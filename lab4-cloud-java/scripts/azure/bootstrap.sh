@@ -9,6 +9,8 @@
 #   ex.:     ./scripts/azure/bootstrap.sh ion-popescu/lab4-cloud-java westeurope
 # Necesita: az login (cont cu rol Owner pe abonament, cazul Azure for Students).
 set -euo pipefail
+# Git Bash pe Windows: nu transforma "/subscriptions/..." in cai de fisier.
+export MSYS_NO_PATHCONV=1
 
 REPO="${1:?Folosire: $0 <owner/repo> [location]}"
 LOCATION="${2:-westeurope}"

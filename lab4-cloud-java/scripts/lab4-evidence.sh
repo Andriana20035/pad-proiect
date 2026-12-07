@@ -12,6 +12,8 @@
 #   ./scripts/lab4-evidence.sh appservice  # 09 Azure App Service: HTTPS, DW nepublice, failover dw-a -> dw-b
 #   ./scripts/lab4-evidence.sh all       # apply, public, failover
 set -euo pipefail
+# Git Bash pe Windows: nu transforma "/subscriptions/..." in cai de fisier.
+export MSYS_NO_PATHCONV=1
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 EV="$ROOT/docs/lab4/evidence"
